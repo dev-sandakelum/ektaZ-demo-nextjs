@@ -1,0 +1,308 @@
+/* ============================================================
+   Ektazept ERP — Invoice document (screen preview + print/PDF)
+   Editorial style: paper background, letterspaced title,
+   thick framing rules, right-aligned totals, script signature.
+   ============================================================ */
+
+/* ---------- Screen: paper sheet inside the modal ---------- */
+.invoice-doc {
+    --inv-ink: #26251f;
+    --inv-ink-soft: #6b6862;
+    --inv-ink-faint: #9b9791;
+    --inv-paper: #fbfaf7;
+    --inv-line: #26251f;
+    --inv-hairline: #e6e3dc;
+    --inv-accent: #26251f;
+    background: var(--inv-paper);
+    color: var(--inv-ink);
+    border: 1px solid var(--inv-hairline);
+    border-radius: var(--radius-l, 10px);
+    padding: 28px 30px 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    overflow: hidden;
+}
+
+/* Header: title left, sender block right */
+.inv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+}
+.inv-title {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    line-height: 1;
+    margin: 4px 0 18px;
+}
+.inv-meta { display: grid; gap: 3px; margin-bottom: 14px; }
+.inv-meta-row { display: flex; gap: 10px; font-size: 12.5px; }
+.inv-meta-label {
+    width: 52px;
+    color: var(--inv-ink-faint);
+    text-transform: uppercase;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    padding-top: 2px;
+}
+.inv-meta-value { color: var(--inv-ink); }
+
+.inv-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--inv-ink-soft);
+}
+.inv-status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--inv-ink-soft);
+}
+
+.inv-head-right { text-align: right; }
+.inv-from-name {
+    font-weight: 600;
+    font-size: 14.5px;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+}
+.inv-from-lines {
+    font-size: 12.5px;
+    color: var(--inv-ink-soft);
+    line-height: 1.65;
+}
+
+/* Billed-to block */
+.inv-bill-to { margin: 26px 0 22px; }
+.inv-bill-label {
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    color: var(--inv-ink-faint);
+    margin-bottom: 6px;
+}
+.inv-bill-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+.inv-bill-lines { font-size: 12.5px; color: var(--inv-ink-soft); line-height: 1.6; }
+
+/* Table — thick top rule, hairline rows, shaded amount column */
+.inv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    border-top: 2.5px solid var(--inv-line);
+}
+.inv-table thead th {
+    padding: 10px 12px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--inv-ink-soft);
+    border-bottom: 1.5px solid var(--inv-line);
+}
+.inv-table tbody td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--inv-hairline);
+    vertical-align: top;
+}
+.inv-table tbody tr:last-child td { border-bottom: 2.5px solid var(--inv-line); }
+.inv-col-desc { width: 46%; }
+.inv-col-qty, .inv-col-price { text-align: right; }
+.inv-col-qty { width: 10%; }
+.inv-col-price { width: 20%; }
+.inv-col-amt { width: 24%; text-align: right; font-weight: 600; }
+.inv-col-amt, thead .inv-col-amt { background: #f1efe9; }
+
+/* Totals — right-aligned block under the table */
+.inv-totals {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+.inv-totals-inner { width: 260px; }
+.inv-totals-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    font-size: 13px;
+    color: var(--inv-ink-soft);
+}
+.inv-totals-row.inv-totals-final {
+    border-top: 2.5px solid var(--inv-line);
+    margin-top: 6px;
+    padding-top: 10px;
+    color: var(--inv-ink);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 14px;
+}
+.inv-totals-row.inv-totals-final .mono { font-size: 15px; }
+
+/* Notes */
+.inv-notes { margin-top: 26px; }
+.inv-notes-label {
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    color: var(--inv-ink-faint);
+    margin-bottom: 4px;
+}
+.inv-notes p { font-size: 12.5px; color: var(--inv-ink-soft); line-height: 1.6; margin: 0; }
+
+/* Footer: script signature + thanks */
+.inv-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 34px;
+    padding-bottom: 26px;
+}
+.inv-sign-script {
+    font-family: 'Caveat', cursive;
+    font-size: 34px;
+    line-height: 1;
+    transform: rotate(-4deg);
+    color: var(--inv-ink);
+    margin-bottom: 6px;
+}
+.inv-sign-rule { width: 180px; border-top: 1px solid var(--inv-ink-faint); margin-bottom: 6px; }
+.inv-sign-caption {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--inv-ink-faint);
+}
+.inv-thanks {
+    font-size: 12.5px;
+    color: var(--inv-ink-soft);
+    padding-bottom: 4px;
+}
+
+/* Black footer band */
+.inv-stripe {
+    margin: 0 -30px;
+    background: var(--inv-ink);
+    color: #f4f2ec;
+    text-align: center;
+    font-size: 10.5px;
+    letter-spacing: 0.3em;
+    padding: 11px 0;
+    font-weight: 500;
+}
+
+/* status colors */
+.invoice-doc[data-status="Paid"] .inv-status-dot { background: #2f9e6e; }
+.invoice-doc[data-status="Pending"] .inv-status-dot,
+.invoice-doc[data-status="Sent"] .inv-status-dot { background: #c9982f; }
+.invoice-doc[data-status="Overdue"] .inv-status-dot { background: #cc4b3d; }
+.invoice-doc[data-status="Draft"] .inv-status-dot { background: #9b9791; }
+
+/* ---------- Responsive (screen) ---------- */
+@media (max-width: 640px) {
+    .invoice-doc { padding: 22px 18px 0; }
+    .inv-title { font-size: 24px; }
+    .inv-head { flex-direction: column; }
+    .inv-head-right { text-align: left; }
+    .inv-totals-inner { width: 100%; }
+    .inv-foot { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .inv-stripe { margin: 0 -18px; }
+
+    /* Phone tables: a 4-column grid doesn't fit 390px — stack each line item
+       as name on top, qty/price/amount in a compact row underneath. */
+    .inv-table, .inv-table tbody, .inv-table tr, .inv-table td { display: block; }
+    .inv-table thead { display: none; }
+    .inv-table tbody tr {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--inv-hairline);
+    }
+    .inv-table tbody tr:last-child { border-bottom: 2.5px solid var(--inv-line); }
+    .inv-col-desc {
+        width: 100%;
+        font-weight: 600;
+        padding: 0 0 6px;
+    }
+    .inv-col-qty, .inv-col-price {
+        display: inline-block;
+        width: auto;
+        text-align: left;
+        padding: 0;
+        color: var(--inv-ink-soft);
+    }
+    .inv-col-qty { margin-right: 14px; }
+    .inv-col-qty::before { content: 'Qty '; color: var(--inv-ink-faint); }
+    .inv-col-price::before { content: '@ '; color: var(--inv-ink-faint); }
+    .inv-col-amt {
+        display: block;
+        width: 100%;
+        text-align: right;
+        padding: 4px 0 0;
+        background: none;
+    }
+    thead .inv-col-amt { background: none; }
+}
+
+/* ---------- Print / PDF export (A4) ---------- */
+@media print {
+    @page { size: A4; margin: 0; }
+
+    /* Modal chrome becomes a full-bleed pass-through so the document
+       (and its edge-to-edge footer band) fills the printed page.
+       absolute + inset:0 keeps the overlay out of document flow (above
+       the app, not after it); width:100% lets the doc span the page. */
+    .modal-overlay {
+        position: absolute !important;
+        inset: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+        backdrop-filter: none !important;
+        overflow: visible !important;
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: stretch !important;
+    }
+    .modal {
+        max-width: none !important;
+        width: 100% !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+    .modal-body { padding: 0 !important; }
+
+    /* The sheet fills the printable page; the stripe anchors to its bottom edge */
+    .invoice-doc {
+        --inv-paper: #ffffff;
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        border: none;
+        border-radius: 0;
+        padding: 0.5in 0.55in 0;
+        font-size: 11pt;
+        box-shadow: none;
+    }
+    .inv-stripe {
+        margin: auto -0.55in 0;  /* push to bottom + bleed full page width */
+        flex: none;
+    }
+    .inv-title { font-size: 26pt; }
+    .inv-table thead tr { border-top-width: 2pt; }
+    .inv-table thead th { border-bottom-width: 1.2pt; }
+    .inv-table tbody tr:last-child td { border-bottom-width: 2pt; }
+    .inv-totals-row.inv-totals-final { border-top-width: 2pt; }
+    .inv-sign-script { font-size: 26pt; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

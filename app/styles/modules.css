@@ -1,0 +1,314 @@
+/* ============================================================
+   Ektazept ERP — shared component styles
+   Light app ramp: quiet surfaces, one blue accent, mono figures
+   ============================================================ */
+
+/* ---------- Page header ---------- */
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.page-title {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 4px;
+}
+
+.page-description {
+    color: var(--ink-2);
+    font-size: 14px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-s);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    white-space: nowrap;
+    transition: background 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.btn svg {
+    width: 16px; height: 16px;
+    stroke: currentColor; fill: none;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover { background: #000; }
+
+.btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+}
+.btn-secondary:hover { background: var(--raised); }
+
+.btn-sm { height: 30px; padding: 0 10px; font-size: 13px; gap: 6px; }
+.btn-sm svg { width: 14px; height: 14px; }
+
+/* ---------- KPI / stat cards ---------- */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.15s var(--ease);
+}
+.kpi-card:hover { border-color: var(--ink-3); }
+
+.kpi-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-3);
+}
+
+.kpi-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.kpi-change {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+}
+.kpi-change svg {
+    width: 14px; height: 14px;
+    stroke: currentColor; fill: none;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    flex-shrink: 0;
+}
+.kpi-change.positive { color: var(--positive); }
+.kpi-change.negative { color: var(--negative); }
+
+/* ---------- Dashboard grid ---------- */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+/* Second row: lists settle to their own height, no dead space */
+.dashboard-card { align-self: start; }
+.dashboard-card.span-2 { grid-column: span 2; }
+
+.dashboard-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-card.full-width { grid-column: 1 / -1; }
+
+.card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.card-subtitle {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-top: 2px;
+}
+
+.card-content { padding: 20px; }
+.card-content.flush { padding: 0; }
+
+.select-input {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--font);
+    font-size: 13px;
+    cursor: pointer;
+}
+.select-input:focus { outline: none; border-color: var(--accent); }
+
+/* ---------- Chart ---------- */
+.chart-placeholder { width: 100%; }
+.chart-placeholder svg { display: block; width: 100%; height: auto; }
+
+/* Mini table inside a card: drops the min-width of the full table */
+.card-content .data-table { min-width: 0; }
+
+/* ---------- Activity list ---------- */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+.activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+.activity-item:first-child { padding-top: 0; }
+
+.activity-icon {
+    width: 32px; height: 32px;
+    border-radius: var(--radius-s);
+    background: var(--raised);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--ink-2);
+}
+.activity-icon svg {
+    width: 16px; height: 16px;
+    stroke: currentColor; fill: none;
+    stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.activity-content { flex: 1; min-width: 0; }
+
+.activity-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--ink);
+    margin-bottom: 2px;
+}
+
+.activity-meta {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+    line-height: 18px;
+}
+
+.activity-time {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+    line-height: 20px;
+    white-space: nowrap;
+    padding-top: 0;
+}
+
+/* ---------- Product list (ranked, thin bars) ---------- */
+.product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.product-item { display: flex; flex-direction: column; gap: 6px; }
+
+.product-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.product-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.product-category {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-left: 8px;
+}
+
+.product-amount {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.product-count {
+    font-size: 12px;
+    color: var(--ink-3);
+    white-space: nowrap;
+}
+
+.product-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--raised);
+    overflow: hidden;
+}
+.product-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: 0.55;
+}
+.product-item:first-child .product-bar-fill { opacity: 1; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1280px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 1024px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .page-header { flex-direction: column; align-items: stretch; }
+    .page-header .btn { justify-content: center; }
+}

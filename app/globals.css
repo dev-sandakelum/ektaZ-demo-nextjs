@@ -1,0 +1,342 @@
+/* ============================================================
+   Ektazept ERP — global shell styles
+   Ported from the vanilla demo's inline <style> block.
+   The dashboard lives under /admin; body.has-sidebar is set by
+   the admin layout so the root route renders truly empty.
+   ============================================================ */
+
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            /* Surfaces — quiet ink-tinted ramp */
+            --bg: #F4F5F8;
+            --surface: #FFFFFF;
+            --raised: #EDEEF3;
+            --line: #E6E8EF;
+            --hairline: rgba(27, 29, 38, 0.08);
+
+            /* Text roles */
+            --ink: #1B1D26;
+            --ink-2: #54586B;
+            --ink-3: #7E8298;
+
+            /* One accent */
+            --accent: #2B4ACB;
+            --accent-deep: #223CA6;
+            --accent-soft: #E9EDFB;
+            --accent-ink: #2B4ACB;
+
+            /* Semantic, toned to sit in the ramp */
+            --positive: #12805C;  --positive-soft: #DFF3EA;
+            --negative: #C0392B;  --negative-soft: #FBE0DC;
+            --warning: #9A5B00;   --warning-soft: #FBEBCF;
+            --info: #2B4ACB;      --info-soft: #E9EDFB;
+
+            /* Calendar event pastels */
+            --ev-blue-bg: #DCE4FA;  --ev-blue-ink: #42609E;
+            --ev-green-bg: #DFF0DC; --ev-green-ink: #4E7A44;
+            --ev-peach-bg: #FAE9D2; --ev-peach-ink: #9A6A24;
+            --ev-lilac-bg: #E9E2F9; --ev-lilac-ink: #6B54B0;
+
+            /* Type */
+            --font: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+            /* Radius */
+            --radius-s: 8px;
+            --radius-m: 10px;
+            --radius-l: 14px;
+
+            /* Shell */
+            --sidebar-w: 248px;
+            --sidebar-c: 68px;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Always reserve the scrollbar gutter: the page never changes width
+           when switching between short and tall modules (no layout shake). */
+        html {
+            font-size: 14px;
+            overflow-y: scroll;
+            scrollbar-gutter: stable;
+        }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        /* Paint the sidebar column behind the fixed sidebar so full-page
+           screenshots and tall viewports show one continuous white column */
+        body.has-sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+            z-index: 0;
+            pointer-events: none;
+            transition: width 0.24s var(--ease);
+        }
+        body.has-sidebar.sidebar-collapsed::before { width: var(--sidebar-c); }
+        @media (max-width: 1024px) { body::before { width: var(--sidebar-c); } }
+        @media (max-width: 768px) { body::before { display: none; } }
+
+        .app-container { display: flex; min-height: 100vh; }
+
+        /* ================= Sidebar ================= */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            max-height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            transition: width 0.24s var(--ease);
+        }
+        /* Long pages: sidebar keeps its own scroll; the nav area absorbs it */
+        .sidebar-nav { flex: 1; overflow-y: auto; }
+        .sidebar.collapsed { width: var(--sidebar-c); }
+
+        .sidebar-header {
+            height: 64px;
+            padding: 0 16px 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+        .logo svg { width: 26px; height: 26px; flex-shrink: 0; }
+        .logo img { width: 32px; height: 32px; flex-shrink: 0; object-fit: contain; }
+        .logo-text { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; transition: opacity 0.2s var(--ease); }
+        .sidebar.collapsed .logo-text { opacity: 0; width: 0; overflow: hidden; }
+
+        .sidebar-toggle {
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            background: none; border: none; cursor: pointer;
+            color: var(--ink-3); border-radius: var(--radius-s);
+            transition: color 0.15s var(--ease), background 0.15s var(--ease);
+        }
+        .sidebar-toggle:hover { background: var(--raised); color: var(--ink); }
+
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 4px 12px 16px; }
+        .sidebar-nav::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+
+        .nav-section { margin-top: 20px; }
+        .nav-section:first-child { margin-top: 4px; }
+        .nav-section-title {
+            font-size: 12.5px; font-weight: 500;
+            color: var(--ink-3);
+            padding: 0 10px;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            transition: opacity 0.2s var(--ease);
+        }
+        .sidebar.collapsed .nav-section-title { opacity: 0; height: 0; margin: 0; overflow: hidden; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 10px;
+            height: 34px;
+            padding: 0 10px;
+            color: var(--ink-2);
+            text-decoration: none;
+            border-radius: var(--radius-s);
+            margin-bottom: 2px;
+            cursor: pointer;
+            font-size: 14px; font-weight: 500;
+            position: relative;
+            transition: background 0.15s var(--ease), color 0.15s var(--ease);
+        }
+        .nav-item:hover { background: var(--raised); color: var(--ink); }
+        .nav-item.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 7px; bottom: 7px;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--accent);
+        }
+
+        .nav-icon {
+            width: 18px; height: 18px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .nav-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* Search entry (opens the command palette) — styled like a nav item */
+        .nav-search-btn {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%;
+            height: 34px;
+            padding: 0 10px;
+            margin-bottom: 10px;
+            color: var(--ink-2);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-s);
+            cursor: pointer;
+            font: inherit;
+            font-size: 14px; font-weight: 500;
+            transition: border-color 0.15s var(--ease), background 0.15s var(--ease), color 0.15s var(--ease);
+        }
+        .nav-search-btn:hover { border-color: var(--accent); color: var(--ink); }
+        .nav-search-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .nav-search-kbd {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 10.5px;
+            color: var(--ink-3);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            padding: 1px 6px;
+            border-radius: 5px;
+        }
+        .sidebar.collapsed .nav-search-kbd { display: none; }
+        @media (max-width: 1024px) {
+            .nav-search-btn .nav-label, .nav-search-btn .nav-search-kbd { opacity: 0; width: 0; overflow: hidden; padding: 0; border: none; }
+        }
+
+        .nav-label { white-space: nowrap; transition: opacity 0.2s var(--ease); }
+        .sidebar.collapsed .nav-label { opacity: 0; width: 0; overflow: hidden; }
+
+        .nav-badge {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 11px; font-weight: 500;
+            background: var(--negative-soft); color: var(--negative);
+            min-width: 18px; height: 18px;
+            border-radius: 9px;
+            display: grid; place-items: center;
+            padding: 0 5px;
+            transition: opacity 0.2s var(--ease);
+        }
+        .sidebar.collapsed .nav-badge { opacity: 0; width: 0; overflow: hidden; padding: 0; }
+
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .side-user {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-m);
+            cursor: pointer;
+            transition: border-color 0.15s var(--ease);
+        }
+        .side-user:hover { border-color: var(--ink-3); }
+        .side-avatar {
+            width: 32px; height: 32px; flex-shrink: 0;
+            border-radius: var(--radius-s);
+            background: var(--accent);
+            color: #fff;
+            display: grid; place-items: center;
+            font-size: 12px; font-weight: 600;
+        }
+        .side-user-info { min-width: 0; flex: 1; }
+        .side-user-name { font-size: 13.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+        .side-user-email { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .side-user svg { width: 16px; height: 16px; stroke: var(--ink-3); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .sidebar.collapsed .side-user-info, .sidebar.collapsed .side-user svg { display: none; }
+        .sidebar.collapsed .side-user { justify-content: center; padding: 4px; }
+
+        /* ================= Main ================= */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-w);
+            transition: margin-left 0.24s var(--ease);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .sidebar.collapsed ~ .main-content { margin-left: var(--sidebar-c); }
+
+        /* Floating action cluster — notification bell + mobile menu (replaces top header).
+           Sits inside .main-content (position: fixed) so it never pushes content down. */
+        .floating-actions {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 60;
+        }
+
+        .floating-btn {
+            width: 36px; height: 36px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-m);
+            cursor: pointer;
+            color: var(--ink-2);
+            position: relative;
+            box-shadow: 0 4px 14px -6px rgba(27, 29, 38, 0.18);
+            transition: background 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
+        }
+        .floating-btn:hover { background: var(--raised); color: var(--ink); }
+        .floating-btn:active { transform: scale(0.94); }
+        .floating-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .floating-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        #mobileMenuBtn { display: none; } /* desktop: sidebar is always visible */
+
+        .notification-badge {
+            position: absolute; top: 6px; right: 6px;
+            width: 8px; height: 8px;
+            background: var(--negative);
+            border-radius: 50%;
+            border: 2px solid var(--surface);
+        }
+        .notification-badge.hidden { display: none; }
+
+        /* ================= Content ================= */
+        .content-area {
+            flex: 1;
+            padding: 28px;
+            /* keep the top clear of the floating action cluster (top-right) */
+            padding-top: 68px;
+            max-width: 1560px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ================= Responsive ================= */
+        @media (max-width: 1024px) {
+            .sidebar { width: var(--sidebar-c); }
+            .sidebar .logo-text, .sidebar .nav-label, .sidebar .nav-section-title, .sidebar .nav-badge { opacity: 0; width: 0; overflow: hidden; }
+            .main-content { margin-left: var(--sidebar-c); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); width: var(--sidebar-w); }
+            .sidebar .logo-text, .sidebar .nav-label, .sidebar .nav-section-title { opacity: 1; width: auto; }
+            .sidebar.mobile-open { transform: translateX(0); box-shadow: 0 0 0 100vmax rgba(27,29,38,0.24); }
+            .main-content { margin-left: 0; }
+            .content-area { padding: 16px; padding-top: 68px; }
+            #mobileMenuBtn { display: flex; }
+        }
+    

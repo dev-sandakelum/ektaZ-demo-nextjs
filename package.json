@@ -1,0 +1,16 @@
+{
+  "name": "ektaz-erp-nextjs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ektazept ERP \u2014 Next.js port of the vanilla-JS demo. Dashboard lives under /admin; the root route is empty.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

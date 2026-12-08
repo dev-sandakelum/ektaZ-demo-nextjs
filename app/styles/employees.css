@@ -1,0 +1,100 @@
+/* ============================================================
+   Ektazept ERP — employees: directory cards
+   ============================================================ */
+
+.employee-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.employee-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color 0.15s var(--ease);
+}
+.employee-card:hover { border-color: var(--ink-3); }
+
+.employee-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.employee-avatar-large {
+    width: 44px; height: 44px;
+    border-radius: var(--radius-m);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.employee-info { min-width: 0; }
+
+.employee-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+}
+
+.employee-role {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-top: 2px;
+}
+
+.employee-department {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 1px;
+}
+
+/* Contact rows: icon + text, one column */
+.employee-details {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--hairline);
+}
+
+.employee-detail-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    font-size: 13px;
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--hairline);
+}
+.employee-detail-row:last-child { border-bottom: none; }
+
+.employee-detail-row svg {
+    width: 14px; height: 14px;
+    stroke: var(--ink-3); fill: none;
+    stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.employee-detail-row .mono { font-size: 12px; }
+
+.employee-card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+}
+.employee-card-actions .btn { flex: 1; justify-content: center; }
+
+@media (max-width: 768px) {
+    .employee-grid { grid-template-columns: 1fr; }
+}
