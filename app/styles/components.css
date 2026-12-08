@@ -73,7 +73,7 @@ body.modal-open { overflow: hidden; }
     background: var(--bg);
     border-radius: 0 0 var(--radius-l) var(--radius-l);
 }
-.modal-overlay.open .modal-footer { border-radius: 0; }
+.modal-overlay.open .modal-footer { border-radius: 0 0 var(--radius-l) var(--radius-l); }
 
 .confirm-message { color: var(--ink-2); font-size: 14px; line-height: 1.6; }
 

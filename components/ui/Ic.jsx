@@ -52,10 +52,11 @@ export function Ic({ name, d, paths, width = 18, height = 18, ...rest }) {
     if (d) list = [d];
     else if (paths) {
         // paths may be an array of path strings, or an alias string into PATHS
-        list = typeof paths === 'string' ? [PATHS[paths] || PATHS.info] : paths;
+        // (e.g. 'box' / 'plane') — resolve the alias to its path array.
+        list = typeof paths === 'string' ? (PATHS[paths] || PATHS.info) : paths;
     } else {
         const spec = PATHS[name] || PATHS.info;
-        list = Array.isArray(spec) ? spec : [PATHS[spec] || PATHS.info];
+        list = Array.isArray(spec) ? spec : (PATHS[spec] || PATHS.info);
     }
     return (
         <svg width={width} height={height} viewBox="0 0 24 24" fill="none" stroke="currentColor"
