@@ -8,7 +8,10 @@ export default function NotFound() {
                 <p style={{ color: '#54586B', fontSize: 14, lineHeight: 1.6, marginBottom: 24 }}>
                     The page you are looking for does not exist. The dashboard lives under <code>/admin</code>.
                 </p>
-                <Link href="/admin/dashboard" style={{ display: 'inline-block', background: '#2B4ACB', color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14, padding: '10px 18px', borderRadius: 10 }}>
+                <Link
+                    href="/admin/dashboard"
+                    style={{ display: 'inline-block', background: '#2B4ACB', color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14, padding: '10px 18px', borderRadius: 10 }}
+                >
                     Go to dashboard
                 </Link>
             </div>

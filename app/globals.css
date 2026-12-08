@@ -1,8 +1,8 @@
 /* ============================================================
    Ektazept ERP — global shell styles
-   Ported from the vanilla demo's inline <style> block.
-   The dashboard lives under /admin; body.has-sidebar is set by
-   the admin layout so the root route renders truly empty.
+   React/Next.js recreation of the vanilla demo's inline <style>.
+   The dashboard lives under /admin; AdminShell sets body.has-sidebar
+   so the root route stays truly empty.
    ============================================================ */
 
 
@@ -87,8 +87,8 @@
             transition: width 0.24s var(--ease);
         }
         body.has-sidebar.sidebar-collapsed::before { width: var(--sidebar-c); }
-        @media (max-width: 1024px) { body::before { width: var(--sidebar-c); } }
-        @media (max-width: 768px) { body::before { display: none; } }
+        @media (max-width: 1024px) { body.has-sidebar::before { width: var(--sidebar-c); } }
+        @media (max-width: 768px) { body.has-sidebar::before { display: none; } }
 
         .app-container { display: flex; min-height: 100vh; }
 

@@ -1,9 +1,17 @@
 import './globals.css';
 
 export const metadata = {
-    title: 'Ektazept ERP — Business Management',
+    title: {
+        default: 'Ektazept ERP — Business Management',
+        template: '%s · Ektazept ERP',
+    },
     description: 'Ektazept ERP: CRM, sales, orders, finance, projects, HR, and support in one workspace.',
     icons: { icon: '/images/favicon.png' },
+};
+
+export const viewport = {
+    width: 'device-width',
+    initialScale: 1,
 };
 
 export default function RootLayout({ children }) {
