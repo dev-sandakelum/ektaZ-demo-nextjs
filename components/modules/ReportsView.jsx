@@ -18,6 +18,9 @@ export default function ReportsView() {
     const leaveRequests = useCollection('leaveRequests');
     const products = useCollection('products');
     const subscriptions = useCollection('subscriptions');
+    const services = useCollection('services');
+    const serviceOrders = useCollection('serviceOrders');
+    const quotes = useCollection('quotes');
 
     const REPORTS = {
         sales: {
@@ -107,6 +110,32 @@ export default function ReportsView() {
                 ['Cancelled', String(rows.filter((r) => r.status === 'Cancelled').length)],
             ],
         },
+        services: {
+            title: 'Services report', source: 'Services + Quotes + Delivery',
+            description: 'Catalog health, service orders, delivery status, and quote conversion.',
+            load: () => services.map((s) => {
+                const sold = serviceOrders.filter((o) => o.serviceId === s.id);
+                const recurring = sold.filter((o) => o.recurring && o.status !== 'Cancelled');
+                const mrr = recurring.reduce((sum, o) => sum + (o.cycle === 'Annual' ? o.price / 12 : o.price), 0);
+                return {
+                    id: s.id, service: s.name, category: s.category, type: s.type, status: s.status,
+                    plans: s.plans.length,
+                    from_price: s.plans.length ? Math.min(...s.plans.map((p) => p.price)) : 0,
+                    sold_on_deals: sold.length,
+                    in_delivery: sold.filter((o) => o.status === 'In delivery').length,
+                    recurring_mrr: Math.round(mrr),
+                };
+            }),
+            summary: (rows) => {
+                const mrr = rows.reduce((s, r) => s + r.recurring_mrr, 0);
+                return [
+                    ['Services', String(rows.length)],
+                    ['Recurring MRR', '$' + mrr.toLocaleString('en-US')],
+                    ['Service orders', String(rows.reduce((s, r) => s + r.sold_on_deals, 0))],
+                    ['Quotes accepted', String(quotes.filter((q) => q.status === 'Accepted').length) + ' of ' + quotes.length],
+                ];
+            },
+        },
     };
 
     const previewReport = (key) => {
@@ -166,6 +195,7 @@ export default function ReportsView() {
         ['hr', 'HR report', 'Headcount, departments, roles, and leave history.', 'Employees + Leave'],
         ['inventory', 'Inventory report', 'Stock levels, reorder points, and inventory value.', 'Inventory'],
         ['subscriptions', 'Subscription report', 'MRR, churn, and per-customer subscription terms.', 'Subscriptions'],
+        ['services', 'Services report', 'Catalog health, delivery status, and quote conversion.', 'Services + Quotes'],
     ];
 
     return (

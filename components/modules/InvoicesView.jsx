@@ -24,6 +24,7 @@ export default function InvoicesView() {
     const modal = useModal();
     const invoices = useCollection('invoices');
     const customers = useCollection('customers');
+    const subscriptions = useCollection('subscriptions');
     const companyProfile = useCollection('companyProfile');
     const [tab, setTab] = useState('all');
     const [query, setQuery] = useState('');
@@ -46,6 +47,59 @@ export default function InvoicesView() {
 
     const customerOptions = customers.length ? customers.map((c) => c.name) : ['Acme Corporation', 'TechStart Inc'];
     const emailOf = (name) => customers.find((c) => c.name === name)?.email || `billing@${name.toLowerCase().replace(/[^a-z]/g, '')}.com`;
+
+    /* ---------- recurring billing (issue #5) ---------- */
+    const billRecurring = () => {
+        const subs = subscriptions.filter((s) => s.status === 'Active');
+        if (!subs.length) { Toast.warning('No active subscriptions to bill'); return; }
+        const monthLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const lines = subs.map((s) => ({
+            subscription: s, description: `${s.plan} plan (${monthLabel})`,
+            qty: 1, price: s.cycle === 'Annual' ? s.amount / 12 : s.amount,
+        }));
+        let billed = 0;
+        modal.form({
+            title: `Recurring billing — ${monthLabel}`,
+            submitLabel: `Generate ${subs.length} invoice${subs.length > 1 ? 's' : ''}`,
+            wide: true,
+            children: (
+                <div className="form-field">
+                    <label>Active subscriptions to bill</label>
+                    <TableContainer>
+                        <DataTable head={[{ label: 'Customer' }, { label: 'Plan' }, { label: 'Cycle' }, { label: 'Amount', style: { textAlign: 'right' } }]}>
+                            {lines.map((l, i) => (
+                                <tr key={i}>
+                                    <td>{l.subscription.customer}</td>
+                                    <td className="table-secondary">{l.subscription.plan}</td>
+                                    <td className="table-secondary">{l.subscription.cycle === 'Annual' ? 'Annual (1/12)' : 'Monthly'}</td>
+                                    <td className="table-value mono" style={{ textAlign: 'right' }}>{fmtMoney(l.price)}</td>
+                                </tr>
+                            ))}
+                        </DataTable>
+                    </TableContainer>
+                </div>
+            ),
+            onSubmit: () => {
+                const due = new Date();
+                due.setDate(due.getDate() + 14);
+                lines.forEach((l) => {
+                    const amount = Math.round(l.price * 100) / 100;
+                    Store.create('invoices', {
+                        id: Store.nextId('invoices', 'INV'),
+                        customer: l.subscription.customer,
+                        amount, tax: 0, taxPct: 0,
+                        date: isoDate(),
+                        dueDate: due.toISOString().slice(0, 10),
+                        status: 'Sent',
+                        notes: `Recurring billing — ${l.description}`,
+                        items: [{ description: l.description, qty: 1, price: amount }],
+                    });
+                    billed += amount;
+                });
+                Toast.success(`${lines.length} invoices generated — $${billed.toLocaleString('en-US')} billed`);
+            },
+        });
+    };
 
     /* ---------- create / edit with line items ---------- */
     const openInvoiceForm = (invoice = null) => {
@@ -288,6 +342,7 @@ export default function InvoicesView() {
     return (
         <>
             <PageHeader title="Invoices" description="Create, send, and track invoices">
+                <Btn variant="secondary" onClick={billRecurring}>Bill recurring</Btn>
                 <Btn variant="primary" icon="plus" onClick={() => openInvoiceForm()}>Create invoice</Btn>
             </PageHeader>
 
@@ -330,7 +385,10 @@ export default function InvoicesView() {
                     ) : visible.map((invoice) => (
                         <tr key={invoice.id} data-invoice-id={invoice.id}>
                             <td><input type="checkbox" className="checkbox" data-select-id={invoice.id} aria-label={`Select ${invoice.id}`} /></td>
-                            <td className="mono table-primary">{invoice.id}</td>
+                            <td className="mono table-primary">
+                                {invoice.id}
+                                {invoice.quoteId ? <div style={{ fontSize: 11, color: 'var(--ink-3)' }}>from {invoice.quoteId}</div> : null}
+                            </td>
                             <td><CellWithAvatar avatar={invoice.customer.charAt(0)}>{invoice.customer}</CellWithAvatar></td>
                             <td className="table-secondary mono">{fmtDate(invoice.date)}</td>
                             <td className="table-secondary mono">{fmtDate(invoice.dueDate)}</td>

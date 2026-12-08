@@ -14,7 +14,7 @@ npm run dev        # http://localhost:3000/admin
 Production:
 
 ```bash
-npm run build      # prerenders all 27 routes (SSG)
+npm run build      # prerenders all 28 routes (SSG)
 npm start
 ```
 
@@ -37,8 +37,8 @@ components/
     Sidebar.jsx             # 11 nav sections, active item from URL (next/navigation)
     CommandPalette.jsx      # Ctrl+K, fuzzy scoring, recents in localStorage
     NotificationsPanel.jsx  # store-derived bell + dropdown (overdue/pending/unassigned)
-    ModuleLoader.jsx        # 27 × next/dynamic wrappers — one chunk per module
-  modules/                  # 27 view components (one per route)
+    ModuleLoader.jsx        # 28 × next/dynamic wrappers — one chunk per module
+  modules/                  # 28 view components (one per route)
   ui/                       # ModalProvider, Field, ItemEditor, DropdownMenu,
                             # ToastHost, primitives, SVG charts, skeletons
 lib/
@@ -51,7 +51,7 @@ lib/
 
 ### Next.js patterns used
 
-- **App Router** with a `[module]` dynamic route covering all 27 modules
+- **App Router** with a `[module]` dynamic route covering all 28 modules
 - **Server Components**: every route is a server component that renders the module (SSG via `generateStaticParams`), so full HTML ships in the response — verified: KPI values, tables, and the revenue chart SVG are all in the server HTML
 - **next/dynamic code splitting**: each module view is its own chunk, lazily fetched on route visit
 - **Suspense + loading.js**: shape-matched skeletons (KPI/table/cards/generic) while a chunk streams in
@@ -73,13 +73,13 @@ lib/
 | skeleton renderers | `loading.js` + `next/dynamic` `loading:` |
 | per-module `.innerHTML` charts | `<LineChart>` / `<PieChart>` / `<BarChart>` components |
 
-All 27 modules are feature-complete ports: CRUD with modals, line-item editors with live totals, kanban drag & drop (Leads, Sales, Tasks), the week/month calendar with conflict warnings, the print-ready invoice document, trial balance, payroll runs, reports with CSV export, settings with backup/reset, and the command palette.
+All 28 modules are feature-complete ports: CRUD with modals, line-item editors with live totals, kanban drag & drop (Leads, Sales, Tasks), the week/month calendar with conflict warnings, the print-ready invoice document, trial balance, payroll runs, reports with CSV export, settings with backup/reset, and the command palette.
 
 Demo data seeds on first visit and persists in `localStorage`; the server renders the same seed data so SSR and client match.
 
 ## Verified
 
-- `npm run build` — all 27 routes prerender (SSG)
+- `npm run build` — all 28 routes prerender (SSG)
 - 47/47 automated checks: every route renders, invoice/customer create with live totals, persistence after reload, kanban DnD, palette navigation, notifications, sidebar collapse, mobile 390px (no overflow, off-canvas menu), print PDF contains the created invoice, zero console errors
 - Code splitting confirmed (per-module chunks) and skeletons appear during navigation
 - Visual QA passed: dashboard, invoice document, leads board, calendar week view

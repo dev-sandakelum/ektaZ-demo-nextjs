@@ -1,4 +1,4 @@
-// /admin/[module] — the dynamic route for all 27 modules.
+// /admin/[module] — the dynamic route for all 28 modules.
 //
 // Next.js patterns used here:
 //   - generateStaticParams: every module route is prerendered at build time

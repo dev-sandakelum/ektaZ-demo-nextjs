@@ -966,3 +966,90 @@ body.modal-open { overflow: hidden; }
     .item-editor-row input:nth-child(3) { grid-column: 1 / 2; }
     .detail-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Services module (issue #5) ---------- */
+.plan-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+}
+.plan-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.plan-name { font-weight: 600; font-size: 13.5px; }
+.plan-price {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.plan-cycle { font-size: 12px; color: var(--ink-3); font-weight: 400; }
+.plan-features {
+    margin: 4px 0 0;
+    padding: 0 0 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.plan-features li { font-size: 12px; color: var(--ink-2); line-height: 1.45; }
+
+/* plan / bundle editor rows inside modal forms */
+.plan-editor { border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
+.plan-editor-row {
+    display: grid;
+    grid-template-columns: 1.1fr 90px 1.6fr 32px;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--hairline);
+}
+.plan-editor-row:last-of-type { border-bottom: none; }
+.bundle-editor-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1.1fr 90px 32px;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--hairline);
+}
+.bundle-editor-row:last-of-type { border-bottom: none; }
+.plan-editor-row input,
+.bundle-editor-row input,
+.plan-editor-row select,
+.bundle-editor-row select {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--paper);
+}
+.plan-editor-row input[type="number"],
+.bundle-editor-row input[type="number"] { font-family: var(--mono); font-size: 12.5px; }
+
+@media (max-width: 640px) {
+    .plan-editor-row { grid-template-columns: 1fr 80px 32px; }
+    .plan-editor-row input:nth-child(3) { grid-column: 1 / 3; }
+    .bundle-editor-row { grid-template-columns: 1fr 80px 32px; }
+    .bundle-editor-row select:nth-child(2) { grid-column: 1 / 3; }
+    .bundle-editor-row select:nth-child(1) { grid-column: 1 / 3; }
+    .bundle-editor-row input { grid-column: 1 / 3; }
+}

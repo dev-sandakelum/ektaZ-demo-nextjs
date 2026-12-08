@@ -1,6 +1,6 @@
 'use client';
 
-// ModuleLoader — route-level dynamic loading. Each of the 27 module views is
+// ModuleLoader — route-level dynamic loading. Each of the 28 module views is
 // wrapped in next/dynamic AT MODULE SCOPE (required for App Router SSR),
 // giving every route its own code-split chunk that streams in with the
 // module's shape-matched skeleton while downloading.
@@ -18,6 +18,7 @@ const VIEWS = {
     leads: dynamic(() => import('@/components/modules/LeadsView'), { loading: () => <ModuleSkeleton kind="cards" /> }),
     sales: dynamic(() => import('@/components/modules/SalesView'), { loading: () => <ModuleSkeleton kind="cards" /> }),
     marketing: dynamic(() => import('@/components/modules/MarketingView'), { loading: () => <ModuleSkeleton kind="cards" /> }),
+    services: dynamic(() => import('@/components/modules/ServicesView'), { loading: () => <ModuleSkeleton kind="cards" /> }),
     orders: dynamic(() => import('@/components/modules/OrdersView'), { loading: () => <ModuleSkeleton kind="table" /> }),
     inventory: dynamic(() => import('@/components/modules/InventoryView'), { loading: () => <ModuleSkeleton kind="table" /> }),
     purchasing: dynamic(() => import('@/components/modules/PurchasingView'), { loading: () => <ModuleSkeleton kind="table" /> }),
