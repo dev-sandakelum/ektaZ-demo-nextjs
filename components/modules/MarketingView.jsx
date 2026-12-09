@@ -6,7 +6,9 @@
 //   Social posts— social post management: draft/schedule/publish posts for
 //                 Facebook, Instagram, LinkedIn, X, YouTube, and TikTok,
 //                 share via each platform's share dialog (or copy the caption
-//                 where no web intent exists), track engagement + sharing.
+//                 where no web intent exists), attach a 1:1 / 4:5 image, and
+//                 track per-platform analytics (reach, likes, comments,
+//                 shares, clicks per network) with an insights dialog.
 
 import { useMemo, useState } from 'react';
 import { useCollection, useModal } from '@/components/modules/hooks';
@@ -16,6 +18,9 @@ import { exportCSV } from '@/lib/csv';
 import { fmtDateFull, fmtNum, isoDate } from '@/lib/format';
 import {
     PLATFORMS, platformByName, captionOf, openShareWindow, copyToClipboard, SITE_URL,
+    RATIOS, COVERS, coverUrl, imageOf,
+    STAT_KEYS, STAT_LABELS, emptyStats, statsFor, statsTotals,
+    engagementOf, engagementRate, platformMix, trendOf,
 } from '@/lib/social';
 import { Field, collector } from '@/components/ui/Field';
 import {
@@ -133,12 +138,14 @@ export default function MarketingView() {
     const published = posts.filter((p) => p.status === 'Published');
     const scheduled = posts.filter((p) => p.status === 'Scheduled');
     const drafts = posts.filter((p) => p.status === 'Draft');
-    const totalReach = posts.reduce((s, p) => s + (p.reach || 0), 0);
-    const totalEng = posts.reduce((s, p) => s + (p.likes || 0) + (p.comments || 0) + (p.shares || 0), 0);
+    const totalReach = posts.reduce((s, p) => s + statsTotals(p).reach, 0);
+    const totalEng = posts.reduce((s, p) => s + engagementOf(statsTotals(p)), 0);
+    const totalClicks = posts.reduce((s, p) => s + statsTotals(p).clicks, 0);
     const nextSched = useMemo(
         () => scheduled.filter((p) => p.scheduledAt).sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0],
         [scheduled],
     );
+    const mix = useMemo(() => platformMix(posts), [posts]);
 
     const visiblePosts = useMemo(() => {
         let list = posts;
@@ -159,12 +166,10 @@ export default function MarketingView() {
             scheduledAt: post?.scheduledAt || '',
             hashtags: post?.hashtags || '',
             author: post?.author || marketingTeam[0] || 'Marketing team',
-            likes: post?.likes ?? 0,
-            comments: post?.comments ?? 0,
-            shares: post?.shares ?? 0,
-            reach: post?.reach ?? 0,
         });
         let platforms = post?.platforms?.length ? [...post.platforms] : [];
+        let stats = post?.stats ? JSON.parse(JSON.stringify(post.stats)) : {};
+        let image = post?.image ? { ...post.image } : null;
 
         modal.form({
             title: post ? `Edit ${post.title}` : 'New social post',
@@ -173,10 +178,15 @@ export default function MarketingView() {
             children: (
                 <>
                     <Field name="title" label="Post title" required placeholder="Holiday sale announcement" {...form.bind('title')} />
-                    <Field name="content" label="Caption" type="textarea" rows={5} required placeholder="What should this post say?" {...form.bind('content')} />
-                    <PlatformPicker
+                    <Field name="content" label="Caption" type="textarea" rows={4} required placeholder="What should this post say?" {...form.bind('content')} />
+                    <PlatformComposer
                         initial={platforms}
-                        onChange={(next) => { platforms = next; }}
+                        initialStats={stats}
+                        onChange={(next) => { platforms = next.platforms; stats = next.stats; }}
+                    />
+                    <ImageComposer
+                        initial={image}
+                        onChange={(next) => { image = next; }}
                     />
                     <div className="form-row">
                         <Field name="campaign" label="Campaign" type="select" options={campaigns.map((c) => ({ value: c.id, label: c.name }))} {...form.bind('campaign')} half />
@@ -186,17 +196,7 @@ export default function MarketingView() {
                         <Field name="scheduledAt" label="Schedule for" type="datetime-local" hint="Shown while the post is scheduled" {...form.bind('scheduledAt')} half />
                         <Field name="hashtags" label="Hashtags" placeholder="#launch #saas" {...form.bind('hashtags')} half />
                     </div>
-                    <div className="form-row">
-                        <Field name="author" label="Author" type="select" required options={marketingTeam.length ? marketingTeam : ['Marketing team']} {...form.bind('author')} half />
-                        <Field name="reach" label="Reach" type="number" min={0} {...form.bind('reach')} half />
-                    </div>
-                    <div className="form-row">
-                        <Field name="likes" label="Likes" type="number" min={0} {...form.bind('likes')} half />
-                        <Field name="comments" label="Comments" type="number" min={0} {...form.bind('comments')} half />
-                    </div>
-                    <div className="form-row">
-                        <Field name="shares" label="Shares" type="number" min={0} {...form.bind('shares')} half />
-                    </div>
+                    <Field name="author" label="Author" type="select" required options={marketingTeam.length ? marketingTeam : ['Marketing team']} {...form.bind('author')} />
                 </>
             ),
             onSubmit: () => {
@@ -204,17 +204,18 @@ export default function MarketingView() {
                 if (!v.title.trim() || !v.content.trim()) { Toast.error('Add a title and caption'); return false; }
                 if (!platforms.length) { Toast.error('Pick at least one platform'); return false; }
                 if (v.status === 'Scheduled' && !v.scheduledAt) { Toast.error('Pick a schedule date and time'); return false; }
-                const num = (x) => Number(x) || 0;
                 const d = {
                     title: v.title.trim(),
                     content: v.content.trim(),
                     platforms: [...platforms],
+                    // keep stats only for the platforms still on the post
+                    stats: Object.fromEntries(platforms.map((name) => [name, statsFor({ stats }, name)])),
+                    image: image && (image.url || image.cover) ? image : null,
                     campaign: v.campaign || '',
                     status: v.status,
                     scheduledAt: v.scheduledAt || '',
                     hashtags: v.hashtags.trim(),
                     author: v.author,
-                    likes: num(v.likes), comments: num(v.comments), shares: num(v.shares), reach: num(v.reach),
                 };
                 if (post) {
                     Store.update('posts', post.id, d);
@@ -266,6 +267,77 @@ export default function MarketingView() {
         });
     };
 
+    /** Insights dialog — per-platform analytics breakdown for one post:
+     *  totals, a 7-day sample trend, and a row per network with reach bars,
+     *  every metric, and that network's engagement rate. */
+    const openInsights = (p) => {
+        const t = statsTotals(p);
+        const rows = p.platforms
+            .map((name) => ({ name, pf: platformByName(name), s: statsFor(p, name) }))
+            .filter((r) => r.pf);
+        const maxReach = Math.max(1, ...rows.map((r) => r.s.reach));
+        const best = [...rows].sort((a, b) => engagementOf(b.s) - engagementOf(a.s))[0];
+        const trend = trendOf(p);
+        const trendMax = Math.max(1, ...trend);
+        modal.detail({
+            title: `Insights — ${p.title}`,
+            wide: true,
+            content: (
+                <div className="insights">
+                    <div className="ins-kpis">
+                        <div className="ins-kpi"><small>Reach</small><b className="mono">{fmtNum(t.reach)}</b></div>
+                        <div className="ins-kpi"><small>Engagements</small><b className="mono">{fmtNum(engagementOf(t))}</b></div>
+                        <div className="ins-kpi"><small>Clicks</small><b className="mono">{fmtNum(t.clicks)}</b></div>
+                        <div className="ins-kpi"><small>Engagement rate</small><b className="mono">{t.reach ? engagementRate(t).toFixed(1) : '0.0'}%</b></div>
+                        {best && engagementOf(best.s) > 0 ? (
+                            <div className="ins-kpi ins-best" style={{ borderColor: best.pf.color }}>
+                                <small><Ic name="star" width={11} height={11} /> Top platform</small>
+                                <b>{best.name}</b>
+                            </div>
+                        ) : null}
+                    </div>
+                    {trend.length ? (
+                        <div className="ins-trend">
+                            <div className="ins-trend-head">
+                                <span>Engagements, last 7 days</span>
+                                <span className="ins-trend-note">sample series</span>
+                            </div>
+                            <svg viewBox="0 0 320 64" className="ins-spark" role="img" aria-label="Engagement over the last 7 days">
+                                <polyline fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                                    points={trend.map((v, i) => `${(8 + i * (304 / 6)).toFixed(1)},${(56 - (v / trendMax) * 46).toFixed(1)}`).join(' ')} />
+                                {trend.map((v, i) => (
+                                    <circle key={i} cx={8 + i * (304 / 6)} cy={56 - (v / trendMax) * 46} r="2.6" fill="var(--accent)" />
+                                ))}
+                            </svg>
+                        </div>
+                    ) : null}
+                    <div className="ins-table">
+                        <div className="ins-row ins-head-row">
+                            <span>Platform</span><span>Reach</span><span>Likes</span><span>Comments</span><span>Shares</span><span>Clicks</span><span>ER</span>
+                        </div>
+                        {rows.map(({ name, pf, s }) => (
+                            <div className="ins-row" key={name}>
+                                <span className="ins-pf"><Ic name={pf.icon} width={14} height={14} style={{ color: pf.color }} />{name}</span>
+                                <span className="ins-reach">
+                                    <span className="mono ins-reach-num">{fmtNum(s.reach)}</span>
+                                    <span className="ins-bar"><span style={{ width: `${(s.reach / maxReach) * 100}%`, background: pf.color }} /></span>
+                                </span>
+                                <span className="mono">{fmtNum(s.likes)}</span>
+                                <span className="mono">{fmtNum(s.comments)}</span>
+                                <span className="mono">{fmtNum(s.shares)}</span>
+                                <span className="mono">{fmtNum(s.clicks)}</span>
+                                <span className="mono">{s.reach ? `${engagementRate(s).toFixed(1)}%` : '—'}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <p className="form-hint" style={{ marginTop: 10 }}>
+                        Edit the post to adjust any platform&apos;s numbers — insights update with the post.
+                    </p>
+                </div>
+            ),
+        });
+    };
+
     /* =================================================================
      * Render
      * ================================================================= */
@@ -280,14 +352,25 @@ export default function MarketingView() {
                 ) : (
                     <>
                         <Btn variant="secondary" onClick={() => {
-                            exportCSV(posts.map((p) => ({
-                                id: p.id, title: p.title, status: p.status,
-                                platforms: p.platforms.join(' / '),
-                                sharedOn: (p.sharedOn || []).join(' / '),
-                                campaign: campaignName[p.campaign] || '', author: p.author,
-                                scheduledAt: p.scheduledAt, publishedAt: p.publishedAt,
-                                likes: p.likes, comments: p.comments, shares: p.shares, reach: p.reach,
-                            })), 'ektazept-posts.csv');
+                            exportCSV(posts.map((p) => {
+                                const t = statsTotals(p);
+                                const row = {
+                                    id: p.id, title: p.title, status: p.status,
+                                    platforms: p.platforms.join(' / '),
+                                    sharedOn: (p.sharedOn || []).join(' / '),
+                                    campaign: campaignName[p.campaign] || '', author: p.author,
+                                    scheduledAt: p.scheduledAt, publishedAt: p.publishedAt,
+                                    image: p.image ? `${p.image.ratio}${p.image.cover ? ` (${p.image.cover} cover)` : ''}` : '',
+                                    reach: t.reach, engagements: engagementOf(t), clicks: t.clicks,
+                                    engagementRate: t.reach ? `${engagementRate(t).toFixed(1)}%` : '0.0%',
+                                };
+                                for (const pf of PLATFORMS) {
+                                    const s = statsFor(p, pf.name);
+                                    row[`${pf.name} reach`] = p.platforms.includes(pf.name) ? s.reach : '';
+                                    row[`${pf.name} engagement`] = p.platforms.includes(pf.name) ? engagementOf(s) : '';
+                                }
+                                return row;
+                            }), 'ektazept-posts.csv');
                             Toast.success('Posts exported');
                         }}>Export</Btn>
                         <Btn variant="primary" icon="plus" onClick={() => openPostForm()}>New post</Btn>
@@ -312,12 +395,37 @@ export default function MarketingView() {
                     <KpiCard label="Conversions" value={totalConv} change={`${totalLeads ? ((totalConv / totalLeads) * 100).toFixed(1) : 0}% lead → customer`} />
                 </KpiGrid>
             ) : (
-                <KpiGrid>
-                    <KpiCard label="Social posts" value={posts.length} change={`${drafts.length} in draft`} />
-                    <KpiCard label="Published" value={published.length} change={`${fmtNum(totalEng)} engagements`} />
-                    <KpiCard label="Scheduled" value={scheduled.length} change={nextSched ? `next ${fmtDateTime(nextSched.scheduledAt)}` : 'none scheduled'} />
-                    <KpiCard label="Total reach" value={fmtNum(totalReach)} change={totalReach ? `${((totalEng / totalReach) * 100).toFixed(1)}% engagement` : 'no reach data yet'} />
-                </KpiGrid>
+                <>
+                    <KpiGrid>
+                        <KpiCard label="Social posts" value={posts.length} change={`${drafts.length} in draft`} />
+                        <KpiCard label="Published" value={published.length} change={`${fmtNum(totalEng)} engagements`} />
+                        <KpiCard label="Scheduled" value={scheduled.length} change={nextSched ? `next ${fmtDateTime(nextSched.scheduledAt)}` : 'none scheduled'} />
+                        <KpiCard label="Total reach" value={fmtNum(totalReach)} change={totalReach ? `${engagementRate({ reach: totalReach, likes: totalEng }).toFixed(1)}% ER · ${fmtNum(totalClicks)} clicks` : 'no reach data yet'} />
+                    </KpiGrid>
+                    {mix.rows.length ? (
+                        <div className="mix-panel" id="platformMix">
+                            <div className="mix-head">
+                                <span className="mix-title"><Ic name="barChart" width={14} height={14} /> Reach by platform</span>
+                                <span className="mix-sub">{published.length} published · {fmtNum(mix.total)} reach</span>
+                            </div>
+                            <div className="mix-bar" role="img" aria-label="Share of reach by platform">
+                                {mix.rows.map((r) => (
+                                    <span key={r.name} className="mix-seg" style={{ width: `${(r.reach / mix.total) * 100}%`, background: r.platform.color }} title={`${r.name} — ${((r.reach / mix.total) * 100).toFixed(0)}%`} />
+                                ))}
+                            </div>
+                            <div className="mix-legend">
+                                {mix.rows.map((r) => (
+                                    <span key={r.name} className="mix-item">
+                                        <Ic name={r.platform.icon} width={12} height={12} style={{ color: r.platform.color }} />
+                                        {r.name}
+                                        <b className="mono">{((r.reach / mix.total) * 100).toFixed(0)}%</b>
+                                        <span className="mix-reach mono">{fmtNum(r.reach)}</span>
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    ) : null}
+                </>
             )}
 
             {view === 'campaigns' ? (
@@ -392,57 +500,89 @@ export default function MarketingView() {
             {view === 'posts' ? (
                 visiblePosts.length ? (
                     <div className="projects-grid" id="postGrid">
-                        {visiblePosts.map((p) => (
-                            <div className="project-card" data-status={p.status} key={p.id}>
-                                <div className="project-header">
-                                    <div>
-                                        <h3 className="project-name">{p.title}</h3>
-                                        <p className="project-client">{campaignName[p.campaign] || 'No campaign'} · {p.author}</p>
+                        {visiblePosts.map((p) => {
+                            const t = statsTotals(p);
+                            const img = imageOf(p);
+                            const hasData = p.status === 'Published' && t.reach > 0;
+                            const maxReach = Math.max(1, ...p.platforms.map((n) => statsFor(p, n).reach));
+                            return (
+                                <div className="project-card" data-status={p.status} key={p.id}>
+                                    {img ? (
+                                        <div className="post-media">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img src={img.src} alt="" />
+                                            <span className="ratio-tag">{img.ratio}</span>
+                                        </div>
+                                    ) : null}
+                                    <div className="project-header">
+                                        <div>
+                                            <h3 className="project-name">{p.title}</h3>
+                                            <p className="project-client">{campaignName[p.campaign] || 'No campaign'} · {p.author}</p>
+                                        </div>
+                                        <StatusBadge status={p.status} tone={POST_TONE[p.status] || 'neutral'} />
                                     </div>
-                                    <StatusBadge status={p.status} tone={POST_TONE[p.status] || 'neutral'} />
-                                </div>
-                                <p className="post-preview">{p.content}</p>
-                                {p.hashtags ? <p className="post-hashtags mono">{p.hashtags}</p> : null}
-                                <div className="post-platforms">
-                                    {p.platforms.map((name) => {
-                                        const pf = platformByName(name);
-                                        if (!pf) return null;
-                                        return (
-                                            <span key={name} className="platform-chip" style={{ color: pf.color, background: `${pf.color}14` }}>
-                                                <Ic name={pf.icon} width={13} height={13} />
-                                                {name}
-                                            </span>
-                                        );
-                                    })}
-                                </div>
-                                <div className="post-meta">
-                                    {p.status === 'Scheduled'
-                                        ? <span className="post-meta-date"><Ic name="calendarCheck" width={13} height={13} /> {fmtDateTime(p.scheduledAt)}</span>
-                                        : p.status === 'Published'
-                                            ? <span className="post-meta-date"><Ic name="check" width={13} height={13} /> {fmtDateFull(p.publishedAt)}</span>
-                                            : <span className="post-meta-date">Not scheduled yet</span>}
-                                    <span className="post-meta-share">
-                                        {p.sharedOn?.length
-                                            ? `shared on ${p.sharedOn.length} of ${p.platforms.length} platforms`
-                                            : p.status === 'Published' ? 'not shared yet' : ''}
-                                    </span>
-                                </div>
-                                {p.status === 'Published' ? (
-                                    <div className="project-details-grid">
-                                        <div className="project-detail"><div className="detail-label">Likes</div><div className="detail-value mono">{fmtNum(p.likes)}</div></div>
-                                        <div className="project-detail"><div className="detail-label">Comments</div><div className="detail-value mono">{fmtNum(p.comments)}</div></div>
-                                        <div className="project-detail"><div className="detail-label">Shares</div><div className="detail-value mono">{fmtNum(p.shares)}</div></div>
-                                        <div className="project-detail"><div className="detail-label">Reach</div><div className="detail-value mono">{fmtNum(p.reach)}</div></div>
+                                    <p className="post-preview">{p.content}</p>
+                                    {p.hashtags ? <p className="post-hashtags mono">{p.hashtags}</p> : null}
+                                    <div className="post-platforms">
+                                        {p.platforms.map((name) => {
+                                            const pf = platformByName(name);
+                                            if (!pf) return null;
+                                            return (
+                                                <span key={name} className="platform-chip" style={{ color: pf.color, background: `${pf.color}14` }}>
+                                                    <Ic name={pf.icon} width={13} height={13} />
+                                                    {name}
+                                                </span>
+                                            );
+                                        })}
                                     </div>
-                                ) : null}
-                                <div className="project-actions">
-                                    <Btn size="sm" variant="primary" icon="share" onClick={() => openShareDialog(p)}>Share</Btn>
-                                    <Btn size="sm" onClick={() => openPostForm(p)}>Edit</Btn>
-                                    {p.status !== 'Published' ? <Btn size="sm" onClick={() => publishNow(p)}>Publish</Btn> : null}
-                                    <IconBtn title="Delete post" icon="trash" onClick={() => delPost(p)} />
+                                    {hasData ? (
+                                        <div className="pf-strip" title="Reach per platform">
+                                            {p.platforms.map((name) => {
+                                                const pf = platformByName(name);
+                                                if (!pf) return null;
+                                                const s = statsFor(p, name);
+                                                return (
+                                                    <span key={name} className="pf-strip-item" title={`${name}: ${fmtNum(s.reach)} reach · ${fmtNum(s.likes)} likes · ${fmtNum(s.comments)} comments · ${fmtNum(s.shares)} shares · ${fmtNum(s.clicks)} clicks`}>
+                                                        <span className="pf-strip-top"><Ic name={pf.icon} width={11} height={11} style={{ color: pf.color }} />{fmtNum(s.reach)}</span>
+                                                        <span className="pf-strip-bar"><span style={{ width: `${Math.max(6, (s.reach / maxReach) * 100)}%`, background: pf.color }} /></span>
+                                                    </span>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : null}
+                                    <div className="post-meta">
+                                        {p.status === 'Scheduled'
+                                            ? <span className="post-meta-date"><Ic name="calendarCheck" width={13} height={13} /> {fmtDateTime(p.scheduledAt)}</span>
+                                            : p.status === 'Published'
+                                                ? <span className="post-meta-date"><Ic name="check" width={13} height={13} /> {fmtDateFull(p.publishedAt)}</span>
+                                                : <span className="post-meta-date">Not scheduled yet</span>}
+                                        {hasData ? <span className="er-chip">{engagementRate(t).toFixed(1)}% ER</span> : null}
+                                        <span className="post-meta-share">
+                                            {p.sharedOn?.length
+                                                ? `shared on ${p.sharedOn.length} of ${p.platforms.length} platforms`
+                                                : p.status === 'Published' ? 'not shared yet' : ''}
+                                        </span>
+                                    </div>
+                                    {hasData ? (
+                                        <div className="project-details-grid">
+                                            <div className="project-detail"><div className="detail-label">Reach</div><div className="detail-value mono">{fmtNum(t.reach)}</div></div>
+                                            <div className="project-detail"><div className="detail-label">Engagements</div><div className="detail-value mono">{fmtNum(engagementOf(t))}</div></div>
+                                            <div className="project-detail"><div className="detail-label">Clicks</div><div className="detail-value mono">{fmtNum(t.clicks)}</div></div>
+                                            <div className="project-detail"><div className="detail-label">Top network</div><div className="detail-value">{[...p.platforms].sort((a, b) => statsFor(p, b).reach - statsFor(p, a).reach)[0]}</div></div>
+                                        </div>
+                                    ) : null}
+                                    <div className="project-actions">
+                                        {p.status === 'Published'
+                                            ? <Btn size="sm" variant="primary" icon="barChart" onClick={() => openInsights(p)}>Insights</Btn>
+                                            : null}
+                                        <Btn size="sm" variant={p.status === 'Published' ? 'secondary' : 'primary'} icon="share" onClick={() => openShareDialog(p)}>Share</Btn>
+                                        <Btn size="sm" onClick={() => openPostForm(p)}>Edit</Btn>
+                                        {p.status !== 'Published' ? <Btn size="sm" onClick={() => publishNow(p)}>Publish</Btn> : null}
+                                        <IconBtn title="Delete post" icon="trash" onClick={() => delPost(p)} />
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 ) : (
                     <EmptyState title="No posts match" text="Try clearing the search or a different filter, or create a new social post." >
@@ -455,24 +595,43 @@ export default function MarketingView() {
 }
 
 /**
- * PlatformPicker — the multi-select of share platforms inside the post form.
- * Owns its checked state (the modal content is a static snapshot, so a plain
- * closure variable would never re-render) and reports every change up to the
- * form through onChange.
+ * PlatformComposer — platforms + their individual analytics, in one
+ * self-contained stateful block (the modal content is a static snapshot, so
+ * state must live inside the component). Selecting a network adds a stats
+ * row for it; every change is reported up through onChange so the form can
+ * persist { platforms, stats } on submit.
  */
-function PlatformPicker({ initial, onChange }) {
+function PlatformComposer({ initial, initialStats, onChange }) {
     const [sel, setSel] = useState(initial || []);
+    const [stats, setStats] = useState(() => {
+        const out = {};
+        for (const p of PLATFORMS) out[p.name] = { ...emptyStats(), ...(initialStats?.[p.name] || {}) };
+        return out;
+    });
+
+    const report = (nextSel, nextStats) => onChange({ platforms: [...nextSel], stats: { ...nextStats } });
+
     const toggle = (name, on) => {
         const next = on ? [...sel, name] : sel.filter((n) => n !== name);
         setSel(next);
-        onChange(next);
+        report(next, stats);
     };
+    const setStat = (name, key, raw) => {
+        const next = { ...stats, [name]: { ...stats[name], [key]: Math.max(0, Number(raw) || 0) } };
+        setStats(next);
+        report(sel, next);
+    };
+
     return (
         <div className="form-field">
             <label>Platforms <span className="req" aria-hidden="true"> *</span></label>
             <div className="platform-picker">
                 {PLATFORMS.map((pf) => (
-                    <label key={pf.id} className={`platform-option${sel.includes(pf.name) ? ' on' : ''}`}>
+                    <label
+                        key={pf.id}
+                        className={`platform-option${sel.includes(pf.name) ? ' on' : ''}`}
+                        style={sel.includes(pf.name) ? { borderColor: pf.color, background: `${pf.color}10` } : undefined}
+                    >
                         <input
                             type="checkbox"
                             checked={sel.includes(pf.name)}
@@ -483,7 +642,160 @@ function PlatformPicker({ initial, onChange }) {
                     </label>
                 ))}
             </div>
-            <p className="form-hint">Pick where this post will be shared — Facebook, Instagram, LinkedIn, X, YouTube, TikTok.</p>
+            {sel.length ? (
+                <div className="pf-stats">
+                    <div className="pf-stats-title">Individual analytics per platform</div>
+                    <div className="pf-stats-grid pf-stats-caption">
+                        <span />
+                        {STAT_KEYS.map((k) => <span key={k}>{STAT_LABELS[k]}</span>)}
+                    </div>
+                    {sel.map((name) => {
+                        const pf = platformByName(name);
+                        if (!pf) return null;
+                        return (
+                            <div className="pf-stats-grid pf-stats-row" key={name}>
+                                <span className="pf-stats-name">
+                                    <Ic name={pf.icon} width={13} height={13} style={{ color: pf.color }} />
+                                    {name}
+                                </span>
+                                {STAT_KEYS.map((k) => (
+                                    <input
+                                        key={k} type="number" min={0} step={1}
+                                        value={stats[name]?.[k] ?? 0}
+                                        onChange={(e) => setStat(name, k, e.target.value)}
+                                        aria-label={`${name} ${STAT_LABELS[k]}`}
+                                    />
+                                ))}
+                            </div>
+                        );
+                    })}
+                    <p className="form-hint">Reach, likes, comments, shares and clicks for this post on each network — they power the insights dialog.</p>
+                </div>
+            ) : (
+                <p className="form-hint">Pick where this post will be shared — Facebook, Instagram, LinkedIn, X, YouTube, TikTok.</p>
+            )}
+        </div>
+    );
+}
+
+/**
+ * ImageComposer — the post's image attachment. Chooses a feed ratio
+ * (1:1 square or 4:5 portrait), then the source: one of the generated cover
+ * styles, a pasted image link, or an upload (resized on a canvas to 720px so
+ * localStorage stays small). Live crop preview in the chosen ratio.
+ * Self-contained stateful — reports { ratio, cover?, url? } up on change.
+ */
+function ImageComposer({ initial, onChange }) {
+    const [ratio, setRatio] = useState(RATIOS.some((r) => r.id === initial?.ratio) ? initial.ratio : '1:1');
+    const [mode, setMode] = useState(initial?.url ? 'link' : 'preset');
+    const [cover, setCover] = useState(initial?.cover || COVERS[0].id);
+    const [url, setUrl] = useState(initial?.url || '');
+    const [dataUrl, setDataUrl] = useState('');
+    const [err, setErr] = useState('');
+
+    const build = (r, m, c, u, d) => {
+        if (m === 'preset') return { ratio: r, cover: c, url: '' };
+        if (m === 'link') return { ratio: r, cover: '', url: u.trim() };
+        return { ratio: r, cover: '', url: d };
+    };
+    const emit = (next) => onChange(next);
+    const pickRatio = (id) => { setRatio(id); emit(build(id, mode, cover, url, dataUrl)); };
+    const pickMode = (m) => { setMode(m); emit(build(ratio, m, cover, url, dataUrl)); };
+    const pickCover = (id) => { setCover(id); emit(build(ratio, 'preset', id, url, dataUrl)); };
+    const onUrl = (v) => { setUrl(v); emit(build(ratio, 'link', cover, v, dataUrl)); };
+
+    const onFile = (file) => {
+        setErr('');
+        if (!file) return;
+        if (!/^image\//.test(file.type)) { setErr('That file is not an image.'); return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                const max = 720;
+                const scale = Math.min(1, max / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                const out = canvas.toDataURL('image/jpeg', 0.82);
+                setDataUrl(out);
+                emit(build(ratio, 'upload', cover, url, out));
+            };
+            img.onerror = () => setErr('Could not read that image.');
+            img.src = reader.result;
+        };
+        reader.onerror = () => setErr('Could not read that file.');
+        reader.readAsDataURL(file);
+    };
+
+    const src = mode === 'preset'
+        ? coverUrl(cover, ratio)
+        : mode === 'link' ? (url.trim() || null)
+            : (dataUrl || null);
+
+    return (
+        <div className="form-field">
+            <label>Image <span className="opt">· optional</span></label>
+            <div className="ratio-picker">
+                {RATIOS.map((r) => (
+                    <button type="button" key={r.id} className={`ratio-option${ratio === r.id ? ' on' : ''}`} onClick={() => pickRatio(r.id)}>
+                        <span className={`ratio-thumb ratio-thumb-${r.id.replace(':', '')}`}><span /></span>
+                        <span className="ratio-txt">
+                            <b>{r.label} · {r.id}</b>
+                            <small>{r.px} — {r.note}</small>
+                        </span>
+                    </button>
+                ))}
+            </div>
+            <div className="img-source" role="tablist" aria-label="Image source">
+                {[
+                    ['preset', 'Cover styles'],
+                    ['link', 'Image link'],
+                    ['upload', 'Upload'],
+                ].map(([m, label]) => (
+                    <button type="button" key={m} className={`img-source-tab${mode === m ? ' on' : ''}`} onClick={() => pickMode(m)}>{label}</button>
+                ))}
+            </div>
+            {mode === 'preset' ? (
+                <div className="cover-gallery">
+                    {COVERS.map((c) => (
+                        <button type="button" key={c.id} className={`cover-tile${cover === c.id ? ' on' : ''}`} onClick={() => pickCover(c.id)} title={`${c.label} cover`}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={coverUrl(c.id, ratio)} alt={`${c.label} cover`} />
+                            <span>{c.label}</span>
+                        </button>
+                    ))}
+                </div>
+            ) : null}
+            {mode === 'link' ? (
+                <>
+                    <input
+                        type="url" className="img-url-input" placeholder="https://example.com/banner.jpg"
+                        value={url} onChange={(e) => onUrl(e.target.value)}
+                    />
+                    <p className="form-hint">Paste a direct image link — jpg, png, webp or svg.</p>
+                </>
+            ) : null}
+            {mode === 'upload' ? (
+                <>
+                    <input type="file" accept="image/*" className="img-file-input" onChange={(e) => onFile(e.target.files?.[0])} />
+                    <p className="form-hint">Resized to 720px on the longest side before it is stored — no giant files.</p>
+                </>
+            ) : null}
+            {err ? <p className="form-hint img-err">{err}</p> : null}
+            <div className="img-preview-wrap">
+                {src ? (
+                    <div className="img-preview" style={{ aspectRatio: ratio === '4:5' ? '4 / 5' : '1 / 1' }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="Attachment preview" />
+                        <span className="ratio-tag">{ratio}</span>
+                    </div>
+                ) : (
+                    <div className="img-preview-empty">No image yet — pick a cover style, paste a link, or upload one.</div>
+                )}
+                <span className="img-preview-note">Feed crop preview — exactly how the {ratio} frame shows.</span>
+            </div>
         </div>
     );
 }
@@ -496,6 +808,7 @@ function PlatformPicker({ initial, onChange }) {
 function SharePanel({ post }) {
     const [shared, setShared] = useState(post.sharedOn || []);
     const caption = captionOf(post);
+    const img = imageOf(post);
 
     const markShared = (name) => {
         setShared((prev) => (prev.includes(name) ? prev : [...prev, name]));
@@ -506,6 +819,13 @@ function SharePanel({ post }) {
     return (
         <div>
             <div className="share-preview">
+                {img ? (
+                    <div className="share-media">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={img.src} alt="" />
+                        <span className="ratio-tag">{img.ratio}</span>
+                    </div>
+                ) : null}
                 <p>{post.content}</p>
                 {post.hashtags ? <p className="share-hashtags mono">{post.hashtags}</p> : null}
                 <p className="share-link mono">{SITE_URL}</p>

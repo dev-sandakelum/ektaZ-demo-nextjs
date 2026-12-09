@@ -76,7 +76,7 @@ lib/
 | skeleton renderers | `loading.js` + `next/dynamic` `loading:` |
 | per-module `.innerHTML` charts | `<LineChart>` / `<PieChart>` / `<BarChart>` components |
 
-All 28 modules are feature-complete ports: CRUD with modals, line-item editors with live totals, kanban drag & drop (Leads, Sales, Tasks), the week/month calendar with conflict warnings, the print-ready invoice document, trial balance, payroll runs, reports with CSV export, settings with backup/reset, and the command palette. Marketing also ships social post management: draft/schedule/publish posts for Facebook, Instagram, LinkedIn, X, YouTube, and TikTok, with each platform's real share dialog (or caption copy where no web intent exists) plus engagement tracking.
+All 28 modules are feature-complete ports: CRUD with modals, line-item editors with live totals, kanban drag & drop (Leads, Sales, Tasks), the week/month calendar with conflict warnings, the print-ready invoice document, trial balance, payroll runs, reports with CSV export, settings with backup/reset, and the command palette. Marketing also ships social post management: draft/schedule/publish posts for Facebook, Instagram, LinkedIn, X, YouTube, and TikTok, with each platform's real share dialog (or caption copy where no web intent exists), a 1:1 / 4:5 image attachment with generated cover styles, link or upload sources and a live crop preview, plus individual per-platform analytics (reach, likes, comments, shares, clicks per network) on every post — card strips, a reach-mix bar, and a per-post insights dialog.
 
 Demo data seeds on first visit and persists in `localStorage`; the server renders the same seed data so SSR and client match.
 
