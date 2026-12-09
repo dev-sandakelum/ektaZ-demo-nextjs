@@ -1040,7 +1040,7 @@ body.modal-open { overflow: hidden; }
     font-family: var(--font);
     font-size: 13px;
     color: var(--ink);
-    background: var(--paper);
+    background: var(--surface);
 }
 .plan-editor-row input[type="number"],
 .bundle-editor-row input[type="number"] { font-family: var(--mono); font-size: 12.5px; }
@@ -1166,4 +1166,116 @@ body.modal-open { overflow: hidden; }
     .svc-list-row { grid-template-columns: 1fr auto; row-gap: 6px; }
     .svc-list-row .svc-next, .svc-list-row .svc-mrr-cell { grid-column: 1; font-size: 12px; }
     .svc-timeline-item { grid-template-columns: 10px 76px 1fr; gap: 8px; }
+}
+
+/* ---------- Marketing — social posts ---------- */
+/* post card body (rendered on .project-card) */
+.post-preview {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.6;
+    min-height: 44px;
+    margin: 2px 0 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.post-hashtags {
+    font-size: 12px;
+    color: var(--accent);
+    margin: -6px 0 10px;
+}
+.post-platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.platform-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+.post-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+}
+.post-meta-date { display: inline-flex; align-items: center; gap: 5px; }
+.post-meta-share:empty { display: none; }
+
+/* platform multi-select inside the post form */
+.platform-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+}
+.platform-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface);
+}
+.platform-option:hover { border-color: var(--accent); }
+.platform-option.on { border-color: var(--accent); background: var(--accent-soft); }
+.platform-option input { width: auto; margin: 0; accent-color: var(--accent); }
+
+/* share dialog */
+.share-preview {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--bg);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+}
+.share-preview p { font-size: 14px; line-height: 1.6; color: var(--ink); }
+.share-preview .share-hashtags { color: var(--accent); font-size: 12.5px; margin-top: 6px; }
+.share-preview .share-link { color: var(--ink-3); font-size: 12px; margin-top: 8px; }
+.share-list { display: flex; flex-direction: column; gap: 8px; }
+.share-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    padding: 8px 8px 8px 12px;
+    background: var(--surface);
+}
+.share-row.done { border-color: var(--positive); }
+.share-platform {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+}
+.share-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--positive);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+@media (max-width: 640px) {
+    .platform-picker { grid-template-columns: 1fr 1fr; }
 }
