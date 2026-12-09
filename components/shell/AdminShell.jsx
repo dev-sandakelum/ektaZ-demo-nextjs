@@ -28,22 +28,25 @@ export function AdminShell({ children }) {
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [notifOpen, setNotifOpen] = useState(false);
     const contentRef = useRef(null);
-    const moduleRef = useRef(null);
 
     // Hydrate the store from localStorage once, on the client.
     useEffect(() => { hydrate(); }, []);
 
-    // Reset transient UI on navigation
-    useEffect(() => {
+    // Reset transient UI when the module changes. State is adjusted during
+    // render (the React pattern for resets driven by the current URL) — no
+    // setState-in-effect needed.
+    const [prevModuleId, setPrevModuleId] = useState(moduleId);
+    if (prevModuleId !== moduleId) {
+        setPrevModuleId(moduleId);
         setMobileOpen(false);
         setNotifOpen(false);
+    }
+
+    // Scroll the window and the sidebar nav back to the top on navigation
+    useEffect(() => {
         window.scrollTo({ top: 0 });
         contentRef.current?.querySelector('.sidebar-nav')?.scrollTo(0, 0);
     }, [moduleId]);
-
-    // Keep the current module id reachable for view code that reads it
-    // (e.g. calendar guards) without re-rendering this shell.
-    moduleRef.current = moduleId;
 
     // Global keyboard shortcuts: Ctrl/Cmd+K and "/" open the palette
     useEffect(() => {

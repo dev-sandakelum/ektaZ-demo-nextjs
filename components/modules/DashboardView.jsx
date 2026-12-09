@@ -6,6 +6,7 @@ import { useState } from 'react';
 // top products, open orders — all wired to the live store.
 
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useCollection, useModal } from '@/components/modules/hooks';
 import { exportCSV } from '@/lib/csv';
 import { Toast } from '@/lib/toast';
@@ -200,11 +201,7 @@ export default function DashboardView() {
                 <Card
                     title="Open orders"
                     actions={
-                        <a
-                            href="/admin/orders"
-                            className="table-link"
-                            onClick={(e) => { e.preventDefault(); router.push('/admin/orders'); }}
-                        >View all</a>
+                        <Link href="/admin/orders" className="table-link">View all</Link>
                     }
                     flush
                 >

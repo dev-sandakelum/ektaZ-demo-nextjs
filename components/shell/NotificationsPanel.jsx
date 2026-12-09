@@ -4,7 +4,7 @@
 // Derives items from the live store (overdue invoices, pending leave,
 // unassigned tickets); read-state persists in localStorage.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCollection } from '@/lib/store';
 import { timeAgo } from '@/lib/format';
@@ -18,15 +18,45 @@ function saveRead(set) {
     try { localStorage.setItem(READ_KEY, JSON.stringify([...set])); } catch { /* private mode */ }
 }
 
+// Read-state is an external store (localStorage) shared by the panel and the
+// bell, so they subscribe to it: writes notify every listener instantly, and
+// cross-tab changes arrive via the storage event — no polling needed.
+const EMPTY_READ = new Set();
+const listeners = new Set();
+let cachedRead = null;
+
+function readSnapshot() {
+    if (!cachedRead) cachedRead = loadRead();
+    return cachedRead;
+}
+function serverReadSnapshot() { return EMPTY_READ; }
+function subscribeRead(cb) {
+    listeners.add(cb);
+    return () => listeners.delete(cb);
+}
+function invalidateRead() {
+    cachedRead = null;
+    listeners.forEach((l) => l());
+}
+function writeRead(set) {
+    saveRead(set);
+    invalidateRead();
+}
+if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (e) => { if (e.key === READ_KEY) invalidateRead(); });
+}
+
+function useReadSet() {
+    return useSyncExternalStore(subscribeRead, readSnapshot, serverReadSnapshot);
+}
+
 export function NotificationsPanel({ open, onClose }) {
     const router = useRouter();
     const invoices = useCollection('invoices');
     const leaveRequests = useCollection('leaveRequests');
     const tickets = useCollection('tickets');
-    const [readSet, setReadSet] = useState(null);
+    const readSet = useReadSet();
     const panelRef = useRef(null);
-
-    useEffect(() => { setReadSet(loadRead()); }, []);
 
     useEffect(() => {
         if (!open) return;
@@ -69,16 +99,14 @@ export function NotificationsPanel({ open, onClose }) {
     const markAll = () => {
         const next = new Set(readSet || []);
         items.forEach((n) => next.add(n.id));
-        saveRead(next);
-        setReadSet(next);
+        writeRead(next);
         onClose();
     };
 
     const openItem = (n) => {
         const next = new Set(readSet || []);
         next.add(n.id);
-        saveRead(next);
-        setReadSet(next);
+        writeRead(next);
         onClose();
         router.push(`/admin/${n.module}`);
     };
@@ -124,13 +152,7 @@ export function NotificationBell({ onToggle, open }) {
     const invoices = useCollection('invoices');
     const leaveRequests = useCollection('leaveRequests');
     const tickets = useCollection('tickets');
-    const [readSet, setReadSet] = useState(null);
-
-    useEffect(() => {
-        setReadSet(loadRead());
-        const t = setInterval(() => setReadSet(loadRead()), 2000); // cheap poll for external changes
-        return () => clearInterval(t);
-    }, []);
+    const readSet = useReadSet();
 
     const count = (() => {
         if (!readSet) return 0;

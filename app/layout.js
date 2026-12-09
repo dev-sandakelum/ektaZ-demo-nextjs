@@ -1,4 +1,5 @@
 import './globals.css';
+import { Figtree, JetBrains_Mono, Caveat } from 'next/font/google';
 
 export const metadata = {
     title: {
@@ -14,17 +15,33 @@ export const viewport = {
     initialScale: 1,
 };
 
+// Self-hosted via next/font: no render-blocking Google Fonts <link>, automatic
+// size-adjusted fallbacks, and the CSS variables below pick the families up.
+const figtree = Figtree({
+    subsets: ['latin'],
+    weight: ['400', '500', '600', '700'],
+    variable: '--font-figtree',
+    display: 'swap',
+});
+const jetbrainsMono = JetBrains_Mono({
+    subsets: ['latin'],
+    weight: ['400', '500'],
+    variable: '--font-jetbrains-mono',
+    display: 'swap',
+});
+const caveat = Caveat({
+    subsets: ['latin'],
+    weight: ['600'],
+    variable: '--font-caveat',
+    display: 'swap',
+});
+
 export default function RootLayout({ children }) {
     return (
-        <html lang="en">
-            <head>
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600&display=swap"
-                    rel="stylesheet"
-                />
-            </head>
+        <html
+            lang="en"
+            className={`${figtree.variable} ${jetbrainsMono.variable} ${caveat.variable}`}
+        >
             <body>{children}</body>
         </html>
     );

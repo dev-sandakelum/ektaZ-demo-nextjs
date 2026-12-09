@@ -55,11 +55,11 @@ export default function CalendarView() {
     const [monthCursor, setMonthCursor] = useState(() => new Date());
 
     const today = new Date();
-    const days = Array.from({ length: 5 }, (_, i) => {
+    const days = useMemo(() => Array.from({ length: 5 }, (_, i) => {
         const d = new Date(weekStart);
         d.setDate(d.getDate() + i);
         return d;
-    });
+    }), [weekStart]);
     const isThisWeek = isSameDay(weekStart, mondayOf(today));
 
     const title = view === 'month'
@@ -205,7 +205,7 @@ export default function CalendarView() {
 
     const weekEvents = useMemo(() => events
         .filter((e) => days.some((d) => isoDate(d) === e.date))
-        .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start), [events, weekStart]);
+        .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start), [events, days]);
 
     const monthWeeks = useMemo(() => {
         const year = monthCursor.getFullYear();

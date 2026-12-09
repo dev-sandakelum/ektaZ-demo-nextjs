@@ -3,7 +3,7 @@
 // Sales view — React port of js/modules/sales.js: deal pipeline kanban with
 // drag & drop (auto probability on Closed), leaderboard, forecast, CRUD.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useCollection, useModal } from '@/components/modules/hooks';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
@@ -101,8 +101,8 @@ export default function SalesView() {
             owner: deal?.owner || '',
             closeDate: deal?.closeDate || '',
             probability: deal?.probability ?? 50,
+            services: (deal?.services || []).map((s) => ({ ...s })),
         });
-        const services0 = (deal?.services || []).map((s) => ({ ...s }));
         modal.form({
             title: deal ? `Edit ${deal.name}` : 'New deal',
             submitLabel: deal ? 'Save changes' : 'Create deal',
@@ -114,13 +114,12 @@ export default function SalesView() {
                     employeeOptions={employees.map((e) => e.name)}
                     prob0={form.values.probability}
                     services={services}
-                    services0={services0}
                 />
             ),
             onSubmit: () => {
                 const v = form.values;
                 if (!v.name || !v.customer || !v.value || !v.owner || !v.closeDate) { Toast.error('Fill in the required fields'); return false; }
-                const data = { ...v, value: Number(v.value), probability: Number(v.probability), services: services0 };
+                const data = { ...v, value: Number(v.value), probability: Number(v.probability), services: v.services };
                 if (data.stage === 'Closed won') data.probability = 100;
                 if (data.stage === 'Closed lost') data.probability = 0;
                 if (deal) {
@@ -295,9 +294,9 @@ export default function SalesView() {
     );
 }
 
-function DealFormFields({ form, customerOptions, employeeOptions, prob0, services, services0 }) {
+function DealFormFields({ form, customerOptions, employeeOptions, prob0, services }) {
     const [prob, setProb] = useState(prob0);
-    const [selected, setSelected] = useState(services0.map((s) => ({ ...s })));
+    const [selected, setSelected] = useState((form.values.services || []).map((s) => ({ ...s })));
     const activeServices = services.filter((s) => s.status === 'Active');
     const serviceValue = selected.reduce((sum, sel) => {
         const svc = services.find((s) => s.id === sel.serviceId);
@@ -313,9 +312,8 @@ function DealFormFields({ form, customerOptions, employeeOptions, prob0, service
         setSelected((prev) => [...prev, { serviceId, serviceName: svc.name, plan, qty: 1 }]);
     };
     const updateSel = (i, patch) => setSelected((prev) => prev.map((s, j) => (j === i ? { ...s, ...patch } : s)));
-    // keep the closure array in sync so onSubmit reads fresh data
-    services0.length = 0;
-    services0.push(...selected);
+    // keep the collector in sync so onSubmit reads the fresh selection
+    useEffect(() => { form.set('services', selected); }, [selected, form]);
 
     return (
         <>
@@ -371,7 +369,7 @@ function DealFormFields({ form, customerOptions, employeeOptions, prob0, service
                 label={`Probability: ${prob}%`}
                 type="range" min={0} max={100} step={5}
                 value={prob}
-                onChange={(e) => { setProb(Number(e.target.value)); form.values.probability = e.target.value; }}
+                onChange={(e) => { setProb(Number(e.target.value)); form.set('probability', e.target.value); }}
             />
         </>
     );

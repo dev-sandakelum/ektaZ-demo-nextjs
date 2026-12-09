@@ -78,11 +78,12 @@ export function ModalProvider({ children }) {
     };
 
     // body scroll lock while any modal is open (original: body.modal-open)
+    const hasModals = stack.length > 0;
     useEffect(() => {
-        if (!stack.length) return;
+        if (!hasModals) return;
         document.body.classList.add('modal-open');
         return () => document.body.classList.remove('modal-open');
-    }, [stack.length === 0]);
+    }, [hasModals]);
 
     return (
         <ModalContext.Provider value={api}>
@@ -115,11 +116,6 @@ function ModalDialog({ spec, level, top, onClose, onCloseAll }) {
         const raf = requestAnimationFrame(() => setVisible(true));
         return () => cancelAnimationFrame(raf);
     }, []);
-
-    // dim/undim transition when a nested modal opens above or closes
-    useEffect(() => {
-        if (!top) setVisible(true);
-    }, [top]);
 
     // initial focus: first field, else close button
     useEffect(() => {

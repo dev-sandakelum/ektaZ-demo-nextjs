@@ -85,6 +85,7 @@ export function collector(init) {
     const values = { ...init };
     return {
         values,
+        set: (name, v) => { values[name] = v; },
         bind: (name) => ({
             defaultValue: init[name],
             onChange: (e) => { values[name] = e.target.value; },

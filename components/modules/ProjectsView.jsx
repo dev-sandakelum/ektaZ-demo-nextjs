@@ -351,7 +351,7 @@ function ProjectFormFields({ form, clientOptions, employees, team0, progress0 })
                 label={`Progress: ${progress}%`}
                 type="range" min={0} max={100} step={5}
                 value={progress}
-                onChange={(e) => { setProgress(Number(e.target.value)); form.values.progress = e.target.value; }}
+                onChange={(e) => { setProgress(Number(e.target.value)); form.set('progress', e.target.value); }}
                 hint="You can also update this later from the card"
             />
         </>
@@ -367,7 +367,7 @@ function ProgressFields({ form, progress0 }) {
                 label={`Progress: ${progress}%`}
                 type="range" min={0} max={100} step={5}
                 value={progress}
-                onChange={(e) => { setProgress(Number(e.target.value)); form.values.progress = e.target.value; }}
+                onChange={(e) => { setProgress(Number(e.target.value)); form.set('progress', e.target.value); }}
             />
             <Field name="spent" label="Spent so far (USD)" type="number" min={0} {...form.bind('spent')} />
         </>

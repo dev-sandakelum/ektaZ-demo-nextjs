@@ -258,7 +258,7 @@ function LeadFormFields({ form, employeeOptions, score0 }) {
                 label={`Score: ${score} / 100`}
                 type="range" min={0} max={100} step={5}
                 value={score}
-                onChange={(e) => { setScore(Number(e.target.value)); form.values.score = e.target.value; }}
+                onChange={(e) => { setScore(Number(e.target.value)); form.set('score', e.target.value); }}
             />
         </>
     );

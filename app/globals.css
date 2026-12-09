@@ -40,8 +40,8 @@
             --ev-lilac-bg: #E9E2F9; --ev-lilac-ink: #6B54B0;
 
             /* Type */
-            --font: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-            --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+            --font: var(--font-figtree), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            --mono: var(--font-jetbrains-mono), ui-monospace, 'SF Mono', Menlo, monospace;
 
             /* Radius */
             --radius-s: 8px;

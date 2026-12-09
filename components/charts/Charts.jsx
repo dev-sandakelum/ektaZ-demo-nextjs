@@ -47,15 +47,15 @@ export function PieChart({ data, size = 180, radius = 72 }) {
     // data: [{ label, value, color }]
     const total = data.reduce((s, c) => s + c.value, 0);
     const cx = size / 2, cy = size / 2;
-    let angle = -Math.PI / 2;
-    const arcs = data.map((c) => {
+    const arcs = data.map((c, i) => {
+        // pure angle math: each slice starts where the previous ones ended
+        const startAngle = -Math.PI / 2 + (data.slice(0, i).reduce((s, d) => s + d.value, 0) / total) * Math.PI * 2;
+        const endAngle = startAngle + (c.value / total) * Math.PI * 2;
         const frac = c.value / total;
-        const end = angle + frac * Math.PI * 2;
         const large = frac > 0.5 ? 1 : 0;
-        const x1 = cx + radius * Math.cos(angle), y1 = cy + radius * Math.sin(angle);
-        const x2 = cx + radius * Math.cos(end), y2 = cy + radius * Math.sin(end);
+        const x1 = cx + radius * Math.cos(startAngle), y1 = cy + radius * Math.sin(startAngle);
+        const x2 = cx + radius * Math.cos(endAngle), y2 = cy + radius * Math.sin(endAngle);
         const path = `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${radius} ${radius} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
-        angle = end;
         return { path, c, frac };
     });
     return (

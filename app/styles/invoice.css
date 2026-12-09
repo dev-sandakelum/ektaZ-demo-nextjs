@@ -169,7 +169,7 @@
     padding-bottom: 26px;
 }
 .inv-sign-script {
-    font-family: 'Caveat', cursive;
+    font-family: var(--font-caveat), cursive;
     font-size: 34px;
     line-height: 1;
     transform: rotate(-4deg);

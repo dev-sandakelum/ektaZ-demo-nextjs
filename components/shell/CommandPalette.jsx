@@ -25,22 +25,29 @@ export function CommandPalette({ open, onClose }) {
     const router = useRouter();
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState(0);
-    const [history, setHistory] = useState([]);
+    // Lazy initializer: reads localStorage on the client (server renders the
+    // palette closed, so there is nothing to hydrate against).
+    const [history] = useState(loadHistory);
     const inputRef = useRef(null);
     const listRef = useRef(null);
 
-    useEffect(() => { setHistory(loadHistory()); }, []);
-
-    useEffect(() => {
+    // Reset query/selection each time the palette opens. State is adjusted
+    // during render (the React pattern for prop-driven resets).
+    const [prevOpen, setPrevOpen] = useState(open);
+    if (prevOpen !== open) {
+        setPrevOpen(open);
         if (open) {
             setQuery('');
             setSelected(0);
-            document.body.style.overflow = 'hidden';
-            setTimeout(() => inputRef.current?.focus(), 30);
-        } else {
-            document.body.style.overflow = '';
         }
-        return () => { document.body.style.overflow = ''; };
+    }
+
+    // DOM side effects only: lock scroll and focus the input while open
+    useEffect(() => {
+        if (!open) return;
+        document.body.style.overflow = 'hidden';
+        const t = setTimeout(() => inputRef.current?.focus(), 30);
+        return () => { clearTimeout(t); document.body.style.overflow = ''; };
     }, [open]);
 
     const entries = useMemo(() => {
@@ -74,10 +81,10 @@ export function CommandPalette({ open, onClose }) {
         router.push(`/admin/${id}`);
     }, [onClose, router]);
 
-    const move = (dir) => {
+    const move = useCallback((dir) => {
         if (!entries.length) return;
         setSelected((s) => (s + dir + entries.length) % entries.length);
-    };
+    }, [entries]);
 
     useEffect(() => {
         if (!open) return;
@@ -89,7 +96,7 @@ export function CommandPalette({ open, onClose }) {
         };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
-    }, [open, entries, selected, run, onClose]);
+    }, [open, entries, selected, run, onClose, move]);
 
     useEffect(() => {
         listRef.current?.querySelectorAll('.cp-item')[selected]?.scrollIntoView({ block: 'nearest' });

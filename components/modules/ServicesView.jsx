@@ -51,21 +51,18 @@ export default function ServicesView() {
     const [tab, setTab] = useState('catalog');
     const [query, setQuery] = useState('');
 
-    const filterByQuery = (list, text) => (query
-        ? list.filter((x) => text(x).toLowerCase().includes(query.toLowerCase()))
-        : list);
-
+    const ql = query.toLowerCase();
     const visibleServices = useMemo(
-        () => filterByQuery(services, (s) => `${s.name} ${s.category} ${s.type} ${s.status} ${s.description}`),
-        [services, query],
+        () => (ql ? services.filter((s) => `${s.name} ${s.category} ${s.type} ${s.status} ${s.description}`.toLowerCase().includes(ql)) : services),
+        [services, ql],
     );
     const visibleBundles = useMemo(
-        () => filterByQuery(bundles, (b) => `${b.name} ${b.description}`),
-        [bundles, query],
+        () => (ql ? bundles.filter((b) => `${b.name} ${b.description}`.toLowerCase().includes(ql)) : bundles),
+        [bundles, ql],
     );
     const visibleQuotes = useMemo(
-        () => filterByQuery(quotes, (q) => `${q.id} ${q.customer} ${q.status}`),
-        [quotes, query],
+        () => (ql ? quotes.filter((x) => `${x.id} ${x.customer} ${x.status}`.toLowerCase().includes(ql)) : quotes),
+        [quotes, ql],
     );
 
     /* ---------- shared derived metrics ---------- */
@@ -184,7 +181,7 @@ export default function ServicesView() {
                         </TableContainer>
                     ) : <p>Not sold on any deal yet.</p>}
                     {recurringMrr > 0 ? (
-                        <p style={{ marginTop: 10 }}><strong>{money(recurringMrr)}/mo</strong> recurring from this service's orders.</p>
+                        <p style={{ marginTop: 10 }}><strong>{money(recurringMrr)}/mo</strong> recurring from this service&apos;s orders.</p>
                     ) : null}
                 </>
             ),
@@ -803,7 +800,7 @@ function ServiceFormFields({ form, plans0, onPlans }) {
                     ))}
                     <button type="button" className="item-editor-add" onClick={() => apply([...plans, { name: '', price: '', features: '' }])}>+ Add plan</button>
                 </div>
-                <p className="form-hint">0 price shows as "Custom" (contact sales).</p>
+                <p className="form-hint">0 price shows as &quot;Custom&quot; (contact sales).</p>
             </div>
         </>
     );
@@ -904,7 +901,7 @@ function QuoteFormFields({ form, customerOptions, services, bundles, items0, onI
                 <Field
                     name="discountPct" label="Discount (%)" type="number" min={0} max={90} half
                     value={discountPct}
-                    onChange={(e) => { setDiscountPct(e.target.value); form.values.discountPct = e.target.value; }}
+                    onChange={(e) => { setDiscountPct(e.target.value); form.set('discountPct', e.target.value); }}
                 />
             </div>
             <div className="form-row">

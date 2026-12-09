@@ -8,6 +8,7 @@ A from-scratch **Next.js 16 (App Router)** recreation of the vanilla-JS [ektaZ-d
 
 ```bash
 npm install
+npm run lint       # ESLint (eslint-config-next, core-web-vitals)
 npm run dev        # http://localhost:3000/admin
 ```
 
@@ -22,7 +23,8 @@ npm start
 
 ```
 app/
-  layout.js                 # fonts (Figtree/JetBrains Mono/Caveat), metadata template
+  layout.js                 # fonts via next/font (Figtree/JetBrains Mono/Caveat,
+                            #  self-hosted), metadata template
   page.js                   # empty root
   not-found.js
   admin/
@@ -79,6 +81,7 @@ Demo data seeds on first visit and persists in `localStorage`; the server render
 
 ## Verified
 
+- `npm run lint` — 0 errors, 0 warnings (ESLint 9 flat config, eslint-config-next/core-web-vitals)
 - `npm run build` — all 28 routes prerender (SSG)
 - 47/47 automated checks: every route renders, invoice/customer create with live totals, persistence after reload, kanban DnD, palette navigation, notifications, sidebar collapse, mobile 390px (no overflow, off-canvas menu), print PDF contains the created invoice, zero console errors
 - Code splitting confirmed (per-module chunks) and skeletons appear during navigation
