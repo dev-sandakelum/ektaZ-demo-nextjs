@@ -123,6 +123,16 @@
 #landing .l-hero-sub { max-width: 640px; margin: 0 auto; font-size: clamp(15px, 1.9vw, 19px); color: var(--l-ink-2); }
 #landing .l-hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
+/* Platform-suite art band (between CTAs and fact cards). Rounded like the
+   glass cards, slight lift on hover; decorative alt text carries meaning. */
+#landing .l-hero-art {
+    width: 100%; max-width: 900px; margin-top: clamp(4px, 1vw, 10px);
+    border-radius: 22px; overflow: hidden; position: relative;
+    box-shadow: var(--l-shadow); border: 1px solid var(--l-glass-border);
+    background: #0F1D3D;
+}
+#landing .l-hero-art img { display: block; width: 100%; height: auto; }
+
 /* Hero glass cards (about-page facts: at-a-glance + offices) */
 #landing .l-hero-cards { display: flex; justify-content: center; gap: clamp(14px, 2.5vw, 26px); width: 100%; margin-top: clamp(8px, 2vw, 18px); }
 #landing .l-glass-card {
@@ -237,9 +247,15 @@
 #landing .l-plan-card {
     background: #fff; border: 1px solid #E6ECF8; border-radius: 20px;
     box-shadow: 0 8px 22px rgba(23, 58, 132, 0.08);
-    padding: 20px; min-width: 0;
+    padding: 0; min-width: 0;      /* banner sits flush at the card top */
+    overflow: hidden; display: flex; flex-direction: column;
 }
+/* Banner mirrors .l-project-banner: fixed ratio, navy placeholder while
+   the lazy image streams in, pill keeps its place on the head row. */
+#landing .l-plan-card-banner { position: relative; aspect-ratio: 1080 / 617; background: #0F1D3D; }
+#landing .l-plan-card-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #landing .l-plan-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+#landing .l-plan-card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
 #landing .l-plan-card-head b { display: block; font-size: 15px; font-weight: 800; color: var(--l-ink); }
 #landing .l-plan-card-head small { display: block; font-size: 12px; color: var(--l-ink-3); }
 #landing .l-plan-card-head .l-plan { margin-left: auto; }
@@ -288,6 +304,11 @@
     border-radius: 28px; padding: clamp(36px, 6vw, 72px) clamp(24px, 5vw, 72px);
     color: rgba(255, 255, 255, 0.85);
 }
+/* Aurora-wave art layer: fills the banner under the copy; the gradient
+   stays as base so the art streams in lazily without a flash. */
+#landing .l-banner-art { position: absolute; inset: 0; z-index: 0; }
+#landing .l-banner-art img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.35; }
+#landing .l-banner-inner > *:not(.l-banner-art) { position: relative; z-index: 1; }
 #landing .l-banner-globe { position: absolute; right: -90px; bottom: -110px; width: 340px; height: 340px; opacity: 0.5; color: #4D7DEB; pointer-events: none; }
 #landing .l-banner h2 { color: #fff; font-weight: 800; font-size: clamp(26px, 4.2vw, 44px); line-height: 1.14; margin: 0 0 14px; letter-spacing: -0.01em; max-width: 560px; }
 #landing .l-banner p { max-width: 520px; margin: 0 0 26px; font-size: clamp(15px, 1.8vw, 17px); }

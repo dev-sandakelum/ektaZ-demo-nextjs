@@ -61,9 +61,11 @@ const PLATFORMS = [
 
 // Full plan ladders — every tier and price verbatim from the services
 // catalog. $0 renders as "Custom", matching ServicesView's convention.
+// img: abstract product concept art per platform (AI-generated, same
+// icy-blue glass language as the project banners, no readable text).
 const PLANS_TIERS = [
     {
-        icon: 'box', name: 'POS System', sub: 'Retail & hospitality', from: 59,
+        icon: 'box', name: 'POS System', sub: 'Retail & hospitality', from: 59, img: '/images/landing/plan-pos.webp',
         desc: 'Point-of-sale platform for retail and hospitality, with inventory sync and offline mode.',
         tiers: [
             { name: 'Starter', price: '$59/mo' },
@@ -73,7 +75,7 @@ const PLANS_TIERS = [
         ],
     },
     {
-        icon: 'customer', name: 'CRM Suite', sub: 'Sales & contacts', from: 39,
+        icon: 'customer', name: 'CRM Suite', sub: 'Sales & contacts', from: 39, img: '/images/landing/plan-crm.webp',
         desc: 'Sales pipeline, contact management, and marketing automation in one place.',
         tiers: [
             { name: 'Solo', price: '$39/mo' },
@@ -83,7 +85,7 @@ const PLANS_TIERS = [
         ],
     },
     {
-        icon: 'barChart', name: 'LMS Platform', sub: 'Courses & students', from: 49,
+        icon: 'barChart', name: 'LMS Platform', sub: 'Courses & students', from: 49, img: '/images/landing/plan-lms.webp',
         desc: 'Course builder, student management, and payments for tutors and academies.',
         tiers: [
             { name: 'Tutor', price: '$49/mo' },
@@ -184,6 +186,13 @@ export default function AboutPage() {
                             <Ic name="upArrow" width={15} height={15} className="l-arrow" />
                         </a>
                         <a href="#plans" className="l-btn l-btn-glass">See plans</a>
+                    </div>
+
+                    {/* Platform-suite art — one visual band above the fact
+                        cards; same glass language as the banners below. */}
+                    <div className="l-hero-art">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/images/landing/hero-suite.webp" alt="Abstract illustration of the three Ektazept platforms" loading="eager" />
                     </div>
 
                     <div className="l-hero-cards">
@@ -329,23 +338,31 @@ export default function AboutPage() {
                 <div className="l-plans-grid">
                     {PLANS_TIERS.map((pl) => (
                         <div className="l-plan-card" key={pl.name}>
-                            <div className="l-plan-card-head">
-                                <span className="l-flow-icon"><Ic name={pl.icon} width={18} height={18} /></span>
-                                <div>
-                                    <b>{pl.name}</b>
-                                    <small>{pl.sub}</small>
-                                </div>
-                                <span className="l-plan">from ${pl.from}/mo</span>
+                            <div className="l-plan-card-banner">
+                                {/* AI-generated abstract concept art; same
+                                    no-next/image idiom as the rest. */}
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={pl.img} alt="" loading="lazy" />
                             </div>
-                            <p className="l-plan-card-desc">{pl.desc}</p>
-                            <ul className="l-tier-list">
-                                {pl.tiers.map((t) => (
-                                    <li key={t.name}>
-                                        <span>{t.name}</span>
-                                        <b>{t.price}</b>
-                                    </li>
-                                ))}
-                            </ul>
+                            <div className="l-plan-card-body">
+                                <div className="l-plan-card-head">
+                                    <span className="l-flow-icon"><Ic name={pl.icon} width={18} height={18} /></span>
+                                    <div>
+                                        <b>{pl.name}</b>
+                                        <small>{pl.sub}</small>
+                                    </div>
+                                    <span className="l-plan">from ${pl.from}/mo</span>
+                                </div>
+                                <p className="l-plan-card-desc">{pl.desc}</p>
+                                <ul className="l-tier-list">
+                                    {pl.tiers.map((t) => (
+                                        <li key={t.name}>
+                                            <span>{t.name}</span>
+                                            <b>{t.price}</b>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
                         </div>
                     ))}
                 </div>
@@ -385,9 +402,13 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* Contact */}
+            {/* Contact — art backdrop under the navy banner */}
             <section className="l-banner" id="contact">
                 <div className="l-banner-inner">
+                    <div className="l-banner-art" aria-hidden="true">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/images/landing/contact-wave.webp" alt="" loading="lazy" />
+                    </div>
                     <svg className="l-banner-globe" viewBox="0 0 200 200" aria-hidden="true">
                         <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeWidth="1.4" />
                         <ellipse cx="100" cy="100" rx="96" ry="38" fill="none" stroke="currentColor" strokeWidth="1.1" />
