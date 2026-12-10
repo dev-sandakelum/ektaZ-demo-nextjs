@@ -108,11 +108,13 @@ const SVC_ANCHORS = [
 // Client projects (projects seeds) — name, client, status, progress, team
 // and window are public; budget/spent stay internal, off this page.
 // Team initials map to the employees seeds (JS = John Smith, …).
+// Banners are AI-generated abstract illustrations in the site's icy-blue
+// glass language (no product claims); 1080w WebP in public/images/projects/.
 const PROJECTS = [
-    { icon: 'edit', client: 'Acme Corporation', name: 'Website redesign', status: 'In progress', cls: 'live', progress: 65, dates: 'Nov 2026 – Jan 2027', team: ['JS', 'MC', 'ED'], desc: 'Full redesign of the public site with a new design system.' },
-    { icon: 'phone', client: 'TechStart Inc', name: 'Mobile app', status: 'In progress', cls: 'live', progress: 40, dates: 'Dec 2026 – Feb 2027', team: ['SJ', 'DW'], desc: 'Cross-platform companion app for the main product.' },
-    { icon: 'link', client: 'Global Solutions', name: 'API integration', status: 'Completed', cls: 'done', progress: 100, dates: 'Oct 2026 – Dec 2026', team: ['JS', 'LA'], desc: 'Integrate billing webhooks with their ERP.' },
-    { icon: 'move', client: 'Innovation Labs', name: 'Cloud migration', status: 'Planning', cls: 'plan', progress: 15, dates: 'Jan 2027 – Mar 2027', team: ['MC', 'ED', 'DW'], desc: 'Move on-prem workloads to managed cloud.' },
+    { icon: 'edit', client: 'Acme Corporation', name: 'Website redesign', status: 'In progress', cls: 'live', progress: 65, dates: 'Nov 2026 – Jan 2027', team: ['JS', 'MC', 'ED'], desc: 'Full redesign of the public site with a new design system.', img: '/images/projects/prj-website.webp' },
+    { icon: 'phone', client: 'TechStart Inc', name: 'Mobile app', status: 'In progress', cls: 'live', progress: 40, dates: 'Dec 2026 – Feb 2027', team: ['SJ', 'DW'], desc: 'Cross-platform companion app for the main product.', img: '/images/projects/prj-mobile.webp' },
+    { icon: 'link', client: 'Global Solutions', name: 'API integration', status: 'Completed', cls: 'done', progress: 100, dates: 'Oct 2026 – Dec 2026', team: ['JS', 'LA'], desc: 'Integrate billing webhooks with their ERP.', img: '/images/projects/prj-api.webp' },
+    { icon: 'move', client: 'Innovation Labs', name: 'Cloud migration', status: 'Planning', cls: 'plan', progress: 15, dates: 'Jan 2027 – Mar 2027', team: ['MC', 'ED', 'DW'], desc: 'Move on-prem workloads to managed cloud.', img: '/images/projects/prj-cloud.webp' },
 ];
 
 // Departments with their heads (departments seeds) — dot colors echo the
@@ -284,22 +286,30 @@ export default function AboutPage() {
                 <div className="l-projects-grid">
                     {PROJECTS.map((p) => (
                         <article className="l-project" key={p.name}>
-                            <div className="l-project-top">
-                                <span className="l-project-icon"><Ic name={p.icon} width={20} height={20} /></span>
+                            <div className="l-project-banner">
+                                {/* AI-generated abstract illustration — same
+                                    no-next/image idiom as the brand logo. */}
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={p.img} alt="" loading="lazy" />
                                 <span className={`l-status l-status-${p.cls}`}>{p.status}</span>
                             </div>
-                            <h3>{p.name}</h3>
-                            <p className="l-project-client">{p.client}</p>
-                            <p className="l-project-desc">{p.desc}</p>
-                            <div className="l-project-progress">
-                                <div className="l-progress-track"><i style={{ width: `${p.progress}%` }} /></div>
-                                <span className="l-progress-num">{p.progress}%</span>
-                            </div>
-                            <div className="l-project-meta">
-                                <span>{p.dates}</span>
-                                <span className="l-project-team">
-                                    {p.team.map((t) => <i key={t}>{t}</i>)}
-                                </span>
+                            <div className="l-project-body">
+                                <div className="l-project-top">
+                                    <span className="l-project-icon"><Ic name={p.icon} width={20} height={20} /></span>
+                                    <span className="l-project-window">{p.dates}</span>
+                                </div>
+                                <h3>{p.name}</h3>
+                                <p className="l-project-client">{p.client}</p>
+                                <p className="l-project-desc">{p.desc}</p>
+                                <div className="l-project-progress">
+                                    <div className="l-progress-track"><i style={{ width: `${p.progress}%` }} /></div>
+                                    <span className="l-progress-num">{p.progress}%</span>
+                                </div>
+                                <div className="l-project-meta">
+                                    <span className="l-project-team">
+                                        {p.team.map((t) => <i key={t}>{t}</i>)}
+                                    </span>
+                                </div>
                             </div>
                         </article>
                     ))}
