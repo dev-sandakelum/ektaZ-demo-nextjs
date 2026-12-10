@@ -70,17 +70,11 @@ export default function LandingPage() {
             <header className="l-nav">
                 <div className="l-container l-nav-inner">
                     <Link href="/" className="l-brand" aria-label="Ektazept home">
-                        <svg className="l-brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-                            <rect x="2" y="2" width="36" height="36" rx="11" fill="#2B4ACB" />
-                            <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#lg)" opacity="0.35" />
-                            <defs>
-                                <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-                                    <stop offset="0" stopColor="#7EA6F2" />
-                                    <stop offset="1" stopColor="#2B4ACB" stopOpacity="0" />
-                                </linearGradient>
-                            </defs>
-                            <path d="M12 28.5V11.5h8.6c3.4 0 5.5 1.5 5.5 4.1 0 1.9-1 3.2-2.7 3.8 2.2.5 3.6 2 3.6 4.4 0 3-2.3 4.7-6 4.7H12Zm4-10.1h4.2c1.7 0 2.7-.8 2.7-2.1s-1-2-2.7-2H16v4.1Zm0 6.9h4.7c1.9 0 3-.9 3-2.3s-1.1-2.3-3-2.3H16v4.6Z" fill="#fff" />
-                        </svg>
+                        {/* Real project logo (the same file the admin sidebar and
+                            OrganizationView use), rounded like a tile — the file's
+                            baked-in white padding reads as the tile surface. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img className="l-brand-logo" src="/images/favicon.png" alt="Ektazept logo" />
                         Ektazept
                     </Link>
                     <nav className="l-nav-links" aria-label="Site">
@@ -257,8 +251,15 @@ export default function LandingPage() {
             {/* Footer */}
             <footer className="l-footer">
                 <div className="l-container l-footer-inner">
-                    <span>© 2026 Ektazept. Built as a demo workspace.</span>
-                    <a href="mailto:hello@ektazept.example">hello@ektazept.example</a>
+                    <span className="l-footer-brand">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/images/favicon.png" alt="" />
+                        Ektazept
+                    </span>
+                    <div className="l-footer-right">
+                        <span>© 2026 · Demo workspace</span>
+                        <a href="mailto:hello@ektazept.example">hello@ektazept.example</a>
+                    </div>
                 </div>
             </footer>
         </div>
