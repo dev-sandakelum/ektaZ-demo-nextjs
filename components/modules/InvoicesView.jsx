@@ -396,7 +396,7 @@ export default function InvoicesView() {
                             <td><StatusBadge status={invoice.status} tone={STATUS_TONE[invoice.status] || 'neutral'} /></td>
                             <td>
                                 <div className="table-actions">
-                                    <IconBtn title="View invoice" icon="eye" onClick={() => viewInvoice(invoice.id)} />
+                                    <IconBtn title="View invoice" icon="eye" data-view={invoice.id} onClick={() => viewInvoice(invoice.id)} />
                                     <IconBtn title="Download CSV" icon="download" onClick={() => download(invoice)} />
                                     <IconBtn title="Send email" icon="mail" onClick={() => openEmailModal(invoice)} />
                                     <DropdownMenu

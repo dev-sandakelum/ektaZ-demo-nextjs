@@ -133,3 +133,368 @@
     .projects-grid { grid-template-columns: 1fr; }
     .project-details-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* ============================================================
+   View toggle / Board / List / Timeline — inspired by the
+   maydin.co reference (three switchable project views).
+   ============================================================ */
+
+/* --- Kanban board --- */
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.kanban-column {
+    background: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-l);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 200px;
+    transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.kanban-column.over {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.kanban-column-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px;
+}
+
+.kanban-column-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+.kanban-count {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 99px;
+    padding: 1px 8px;
+}
+
+.kanban-card {
+    cursor: grab;
+    padding: 14px;
+    gap: 12px;
+}
+.kanban-card:active { cursor: grabbing; }
+.kanban-card.dragging { opacity: 0.45; }
+
+.kanban-empty {
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-m);
+    color: var(--ink-3);
+    font-size: 12.5px;
+    text-align: center;
+    padding: 18px 8px;
+}
+
+/* --- Progress ring (SVG) --- */
+.progress-ring { flex-shrink: 0; }
+.progress-ring-bg { fill: none; stroke: var(--raised); stroke-width: 4; }
+.progress-ring-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4;
+    transition: stroke-dasharray 0.3s var(--ease);
+}
+.progress-ring-text {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--ink-2);
+}
+
+/* --- List view (grouped rows) --- */
+.projects-list { display: flex; flex-direction: column; gap: 20px; }
+
+.project-group {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+}
+
+.project-group-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--raised);
+}
+
+.project-group-count {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+}
+
+.project-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--hairline);
+    cursor: pointer;
+    transition: background 0.12s var(--ease);
+}
+.project-row:last-child { border-bottom: none; }
+.project-row:hover { background: var(--bg); }
+
+.project-row-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+    flex: 1;
+}
+
+.project-row-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.project-row-client {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-top: 1px;
+}
+
+.project-row-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 92px;
+    flex-shrink: 0;
+}
+
+.project-row-progress-text {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.project-row-team { display: flex; flex-shrink: 0; }
+
+.project-row-date {
+    font-size: 12px;
+    color: var(--ink-2);
+    width: 120px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.project-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* --- Timeline (Gantt) ---
+   --gantt-head is the single source of truth for the label-column width;
+   the month/tick scale, the row tracks and the today line all offset from
+   it so every layer shares one coordinate system. */
+.gantt-shell { --gantt-head: 206px; display: flex; flex-direction: column; gap: 10px; }
+
+.gantt-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.gantt-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    overflow-x: auto;
+}
+
+.gantt-inner {
+    position: relative;
+    padding: 14px 0 0;
+}
+
+.gantt-months {
+    position: relative;
+    height: 38px; /* room for month row + day-of-month row */
+    margin-left: var(--gantt-head);
+    margin-right: 14px;
+}
+.gantt-month {
+    position: absolute;
+    top: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.gantt-ticks {
+    position: relative;
+    height: 1px;
+    margin-left: var(--gantt-head);
+    margin-right: 14px;
+    background: var(--hairline);
+}
+.gantt-tick {
+    position: absolute;
+    top: -3px;
+    width: 1px;
+    height: 7px;
+    background: var(--line);
+}
+.gantt-tick-date {
+    position: absolute;
+    top: -16px;
+    left: 0;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+}
+
+.gantt-rows {
+    position: relative;
+    /* the today line lives in this layer; offset it to the track origin */
+    margin-left: var(--gantt-head);
+    margin-right: 14px;
+}
+
+.gantt-row {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    border-bottom: 1px solid var(--hairline);
+}
+.gantt-row:last-child { border-bottom: none; }
+
+/* Sticky name column stays visible while scrolling the date scale. */
+.gantt-row-head {
+    position: sticky;
+    left: 0;
+    /* above bars (z:0) and the today line (z:2) so they slide under it */
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--gantt-head);
+    margin-left: calc(var(--gantt-head) * -1);
+    padding-left: 14px;
+    background: var(--surface);
+    flex-shrink: 0;
+}
+
+.gantt-row-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+}
+.gantt-row-name:hover { color: var(--accent); }
+
+.gantt-row-meta { font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
+
+.gantt-row-track {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    align-self: stretch;
+}
+
+.gantt-bar {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 26px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 7px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.15s var(--ease);
+}
+.gantt-bar:hover { box-shadow: 0 2px 10px rgba(43, 74, 203, 0.25); }
+.gantt-bar.planned { background: var(--raised); border-color: var(--line); }
+.gantt-bar.done { background: var(--positive-soft); border-color: var(--positive); }
+
+.gantt-bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: var(--accent);
+    opacity: 0.18;
+}
+
+.gantt-bar-label {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.gantt-today {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--negative);
+    z-index: 2;
+    pointer-events: none;
+}
+.gantt-today::after {
+    content: 'today';
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--negative);
+    background: var(--surface);
+    padding: 0 3px;
+    border-radius: 3px;
+}
+
+@media (max-width: 900px) {
+    .kanban-board { grid-template-columns: 1fr; }
+
+    .project-row {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+    .project-row-main { min-width: 100%; }
+    .project-row-date { width: auto; text-align: left; }
+    .project-row-actions { margin-left: auto; }
+}
+
+@media (max-width: 640px) {
+    .gantt-shell { --gantt-head: 130px; }
+    .kanban-board { grid-template-columns: 1fr; }
+}
