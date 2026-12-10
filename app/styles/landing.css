@@ -201,6 +201,64 @@
 /* ---------- Team grid (departments + heads; tech-tile look) ---------- */
 #landing .l-team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: clamp(22px, 3.5vw, 36px); }
 
+/* ---------- Projects grid (client engagements; status pills + progress) ---------- */
+#landing .l-projects-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); margin-top: clamp(22px, 3.5vw, 36px); }
+#landing .l-project {
+    background: #fff; border: 1px solid #E6ECF8; border-radius: 20px;
+    box-shadow: 0 8px 22px rgba(23, 58, 132, 0.08);
+    padding: 20px; min-width: 0;
+}
+#landing .l-project-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+#landing .l-project-icon { width: 38px; height: 38px; flex: none; border-radius: 12px; background: #DCEBFA; display: grid; place-items: center; color: #1D5BD6; }
+#landing .l-status { flex: none; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: var(--l-pill); white-space: nowrap; }
+#landing .l-status-live { background: #FFF3E3; color: #B25E09; }
+#landing .l-status-done { background: #DFF3EA; color: #12805C; }
+#landing .l-status-plan { background: var(--l-accent-soft); color: var(--l-accent); }
+#landing .l-project h3 { margin: 0 0 2px; font-size: 17px; font-weight: 800; color: var(--l-ink); letter-spacing: -0.01em; }
+#landing .l-project-client { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--l-accent); }
+#landing .l-project-desc { margin: 0 0 14px; font-size: 13.5px; color: var(--l-ink-2); }
+#landing .l-project-progress { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+#landing .l-progress-track { flex: 1; height: 6px; border-radius: 999px; background: #E7EEF9; overflow: hidden; }
+#landing .l-progress-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7EA6F2, #2B4ACB); }
+#landing .l-progress-num { flex: none; font-size: 12.5px; font-weight: 700; color: var(--l-ink); font-variant-numeric: tabular-nums; }
+#landing .l-project-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--l-ink-3); }
+#landing .l-project-team { display: flex; gap: 4px; }
+#landing .l-project-team i { width: 24px; height: 24px; border-radius: 999px; border: 2px solid #fff; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #fff; background: #1D5BD6; margin-left: -6px; }
+#landing .l-project-team i:first-child { margin-left: 0; }
+
+/* ---------- Plans grid (SaaS tier ladders + service anchors) ---------- */
+#landing .l-plans-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); margin-top: clamp(22px, 3.5vw, 36px); }
+#landing .l-plan-card {
+    background: #fff; border: 1px solid #E6ECF8; border-radius: 20px;
+    box-shadow: 0 8px 22px rgba(23, 58, 132, 0.08);
+    padding: 20px; min-width: 0;
+}
+#landing .l-plan-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+#landing .l-plan-card-head b { display: block; font-size: 15px; font-weight: 800; color: var(--l-ink); }
+#landing .l-plan-card-head small { display: block; font-size: 12px; color: var(--l-ink-3); }
+#landing .l-plan-card-head .l-plan { margin-left: auto; }
+#landing .l-plan-card-desc { margin: 0 0 14px; font-size: 13px; color: var(--l-ink-2); }
+#landing .l-tier-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+#landing .l-tier-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid #EDF1FA; font-size: 14px; }
+#landing .l-tier-list li:first-child { border-top: none; }
+#landing .l-tier-list span { color: var(--l-ink-2); }
+#landing .l-tier-list b { color: var(--l-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Services strip — one glass card under the three plan cards */
+#landing .l-svc-strip {
+    margin-top: clamp(16px, 2.5vw, 26px);
+    background: var(--l-glass); border: 1px solid var(--l-glass-border);
+    border-radius: var(--l-radius); box-shadow: var(--l-shadow);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    padding: 18px 22px;
+}
+#landing .l-svc-title { display: block; margin-bottom: 12px; font-size: 12.5px; font-weight: 600; color: var(--l-ink-3); letter-spacing: 0.04em; text-transform: uppercase; }
+#landing .l-svc-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 28px; }
+#landing .l-svc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; border-bottom: 1px dashed rgba(23, 58, 132, 0.14); padding: 6px 0; }
+#landing .l-svc-row:last-child { border-bottom: none; }
+#landing .l-svc-row span { color: var(--l-ink-2); }
+#landing .l-svc-row b { color: var(--l-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 /* ---------- Team tiles (dot + name + head/people; ref tech-tile look) ---------- */
 #landing .l-tech-tile {
     background: #fff; border: 1px solid #E6ECF8; border-radius: 18px;
@@ -253,6 +311,8 @@
 @media (max-width: 960px) {
     #landing .l-modules-grid { grid-template-columns: 1fr; }
     #landing .l-team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #landing .l-plans-grid { grid-template-columns: 1fr; }
+    #landing .l-svc-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #landing .l-nav-links { display: none; }   /* logo + sign-in stay; landing is single-page */
 }
 @media (max-width: 720px) {
@@ -264,6 +324,8 @@
     #landing .l-banner-inner { border-radius: 22px; }
     #landing .l-banner-globe { width: 240px; height: 240px; right: -70px; bottom: -90px; }
     #landing .l-team-grid { grid-template-columns: 1fr; }
+    #landing .l-projects-grid { grid-template-columns: 1fr; }
+    #landing .l-svc-rows { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
     #landing .l-hero-ctas { flex-direction: column; align-items: stretch; }

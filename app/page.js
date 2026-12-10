@@ -1,9 +1,10 @@
 // Public page about the organization (root /).
 // Ektazept, Inc. is the company this whole demo belongs to — its profile
-// lives in lib/seeds.js (companyProfile, departments, locations, service
-// catalog). Every name and number on this page comes from there:
-// founded 2021, Portland OR + Austin TX, 91 people, six departments,
-// SaaS platforms (POS / CRM / LMS) plus rollout services.
+// lives in lib/seeds.js (companyProfile, departments, locations, services
+// catalog with plan tiers, client projects). Every name, price and number
+// on this page comes from there: founded 2021, Portland OR + Austin TX,
+// 91 people, six departments, SaaS platforms (POS / CRM / LMS) with their
+// full tier ladders, plus rollout services and client projects.
 //
 // This page is for visitors who just want to know about Ektazept. The
 // internal system that runs the company is a separate thing at /admin
@@ -18,7 +19,7 @@ import Ic from '@/components/ui/Ic';
 
 export const metadata = {
     title: 'Ektazept — about us',
-    description: 'Ektazept, Inc. — business software & services. Founded 2021 in Portland, OR. 91 people across six departments, with offices in Portland and Austin.',
+    description: 'Ektazept, Inc. — business software & services. Founded 2021 in Portland, OR. 91 people, offices in Portland and Austin. SaaS plans from $39/mo; client projects in flight.',
 };
 
 // Company facts — lib/seeds.js: companyProfile, departments, locations.
@@ -50,11 +51,68 @@ const SERVICES = [
     { icon: 'chat', b: 'Support tools', span: 'Multi-channel helpdesk for every customer.' },
 ];
 
-// Entry plans from the public catalog (services seeds: Starter/Solo/Tutor).
-const PLANS = [
-    { icon: 'box', name: 'POS System', sub: 'Point of sale', price: '$59/mo', plan: 'Starter' },
-    { icon: 'customer', name: 'CRM Suite', sub: 'Sales & contacts', price: '$39/mo', plan: 'Solo' },
-    { icon: 'barChart', name: 'LMS Platform', sub: 'Learning platform', price: '$49/mo', plan: 'Tutor' },
+// Platforms teaser — the three SaaS platforms (services seeds SRV-001/002/
+// 003) with their real entry price and tier count. Full ladders in #plans.
+const PLATFORMS = [
+    { icon: 'box', name: 'POS System', sub: 'Retail & hospitality', price: 'from $59/mo', pill: '4 tiers' },
+    { icon: 'customer', name: 'CRM Suite', sub: 'Sales & contacts', price: 'from $39/mo', pill: '4 tiers' },
+    { icon: 'barChart', name: 'LMS Platform', sub: 'Courses & students', price: 'from $49/mo', pill: '4 tiers' },
+];
+
+// Full plan ladders — every tier and price verbatim from the services
+// catalog. $0 renders as "Custom", matching ServicesView's convention.
+const PLANS_TIERS = [
+    {
+        icon: 'box', name: 'POS System', sub: 'Retail & hospitality', from: 59,
+        desc: 'Point-of-sale platform for retail and hospitality, with inventory sync and offline mode.',
+        tiers: [
+            { name: 'Starter', price: '$59/mo' },
+            { name: 'Shop', price: '$129/mo' },
+            { name: 'Business', price: '$299/mo' },
+            { name: 'Custom', price: 'Custom' },
+        ],
+    },
+    {
+        icon: 'customer', name: 'CRM Suite', sub: 'Sales & contacts', from: 39,
+        desc: 'Sales pipeline, contact management, and marketing automation in one place.',
+        tiers: [
+            { name: 'Solo', price: '$39/mo' },
+            { name: 'Pro', price: '$89/mo' },
+            { name: 'Team', price: '$149/mo' },
+            { name: 'Agency', price: '$299/mo' },
+        ],
+    },
+    {
+        icon: 'barChart', name: 'LMS Platform', sub: 'Courses & students', from: 49,
+        desc: 'Course builder, student management, and payments for tutors and academies.',
+        tiers: [
+            { name: 'Tutor', price: '$49/mo' },
+            { name: 'Academy', price: '$149/mo' },
+            { name: 'Institute', price: '$399/mo' },
+            { name: 'Enterprise', price: '$799/mo' },
+        ],
+    },
+];
+
+// Service engagements are quoted per project — these anchors are the real
+// catalog prices (SRV-006…011), lowest tier where there are several.
+const SVC_ANCHORS = [
+    { label: 'System build', price: 'from $3,000' },
+    { label: 'Setup & onboarding', price: '$500' },
+    { label: 'Customization', price: '$40/hr' },
+    { label: 'Data migration', price: 'from $1,000' },
+    { label: 'Maintenance retainer', price: 'from $300/mo' },
+    { label: 'Team training', price: '$300/session' },
+];
+
+// Client projects (projects seeds) — name, client, status, progress, team
+// and window are public; budget/spent stay internal, off this page.
+// Team initials map to the employees seeds (JS = John Smith, …).
+const PROJECTS = [
+    { icon: 'edit', client: 'Acme Corporation', name: 'Website redesign', status: 'In progress', cls: 'live', progress: 65, dates: 'Nov 2026 – Jan 2027', team: ['JS', 'MC', 'ED'], desc: 'Full redesign of the public site with a new design system.' },
+    { icon: 'phone', client: 'TechStart Inc', name: 'Mobile app', status: 'In progress', cls: 'live', progress: 40, dates: 'Dec 2026 – Feb 2027', team: ['SJ', 'DW'], desc: 'Cross-platform companion app for the main product.' },
+    { icon: 'link', client: 'Global Solutions', name: 'API integration', status: 'Completed', cls: 'done', progress: 100, dates: 'Oct 2026 – Dec 2026', team: ['JS', 'LA'], desc: 'Integrate billing webhooks with their ERP.' },
+    { icon: 'move', client: 'Innovation Labs', name: 'Cloud migration', status: 'Planning', cls: 'plan', progress: 15, dates: 'Jan 2027 – Mar 2027', team: ['MC', 'ED', 'DW'], desc: 'Move on-prem workloads to managed cloud.' },
 ];
 
 // Departments with their heads (departments seeds) — dot colors echo the
@@ -88,6 +146,8 @@ export default function AboutPage() {
                     <nav className="l-nav-links" aria-label="About this company">
                         <a href="#about">About</a>
                         <a href="#work">Work</a>
+                        <a href="#projects">Projects</a>
+                        <a href="#plans">Plans</a>
                         <a href="#team">Team</a>
                         <a href="#contact">Contact</a>
                     </nav>
@@ -121,7 +181,7 @@ export default function AboutPage() {
                             See what we do
                             <Ic name="upArrow" width={15} height={15} className="l-arrow" />
                         </a>
-                        <a href="#team" className="l-btn l-btn-glass">Meet the team</a>
+                        <a href="#plans" className="l-btn l-btn-glass">See plans</a>
                     </div>
 
                     <div className="l-hero-cards">
@@ -193,20 +253,101 @@ export default function AboutPage() {
                     </div>
                     <div className="l-data-card">
                         <div className="l-data-head">
-                            <b>Product catalog</b>
-                            <span className="l-data-period">entry plans</span>
+                            <b>Our platforms</b>
+                            <span className="l-data-period">3 SaaS</span>
                         </div>
-                        <p className="l-data-sub">SaaS entry plans from the catalog — where every product starts.</p>
+                        <p className="l-data-sub">Built in-house. Every tier and price lives in #plans below.</p>
                         <div className="l-data-rows">
-                            {PLANS.map((p) => (
+                            {PLATFORMS.map((p) => (
                                 <div className="l-data-row" key={p.name}>
                                     <span className="l-flow-icon"><Ic name={p.icon} width={18} height={18} /></span>
                                     <span className="l-data-name">{p.name}<small>{p.sub}</small></span>
                                     <span className="l-data-amount">{p.price}</span>
-                                    <span className="l-plan">{p.plan}</span>
+                                    <span className="l-plan">{p.pill}</span>
                                 </div>
                             ))}
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Projects we did */}
+            <section className="l-section l-container" id="projects">
+                <div className="l-section-head">
+                    <span className="l-kicker">Projects</span>
+                    <h2>Work in flight, <span className="l-accent-word">work delivered.</span></h2>
+                    <p className="l-lede">
+                        Four engagements right now across our clients — two in flight, one delivered
+                        and one ramping. The same delivery teams that built the platforms run these.
+                    </p>
+                </div>
+                <div className="l-projects-grid">
+                    {PROJECTS.map((p) => (
+                        <article className="l-project" key={p.name}>
+                            <div className="l-project-top">
+                                <span className="l-project-icon"><Ic name={p.icon} width={20} height={20} /></span>
+                                <span className={`l-status l-status-${p.cls}`}>{p.status}</span>
+                            </div>
+                            <h3>{p.name}</h3>
+                            <p className="l-project-client">{p.client}</p>
+                            <p className="l-project-desc">{p.desc}</p>
+                            <div className="l-project-progress">
+                                <div className="l-progress-track"><i style={{ width: `${p.progress}%` }} /></div>
+                                <span className="l-progress-num">{p.progress}%</span>
+                            </div>
+                            <div className="l-project-meta">
+                                <span>{p.dates}</span>
+                                <span className="l-project-team">
+                                    {p.team.map((t) => <i key={t}>{t}</i>)}
+                                </span>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            </section>
+
+            {/* Plans */}
+            <section className="l-section l-container" id="plans">
+                <div className="l-section-head">
+                    <span className="l-kicker">Plans</span>
+                    <h2>Pick a tier. <span className="l-accent-word">Or talk to us.</span></h2>
+                    <p className="l-lede">
+                        Every platform ships in four tiers, from a first workspace to an unlimited
+                        roll-out — and services are quoted per engagement.
+                    </p>
+                </div>
+                <div className="l-plans-grid">
+                    {PLANS_TIERS.map((pl) => (
+                        <div className="l-plan-card" key={pl.name}>
+                            <div className="l-plan-card-head">
+                                <span className="l-flow-icon"><Ic name={pl.icon} width={18} height={18} /></span>
+                                <div>
+                                    <b>{pl.name}</b>
+                                    <small>{pl.sub}</small>
+                                </div>
+                                <span className="l-plan">from ${pl.from}/mo</span>
+                            </div>
+                            <p className="l-plan-card-desc">{pl.desc}</p>
+                            <ul className="l-tier-list">
+                                {pl.tiers.map((t) => (
+                                    <li key={t.name}>
+                                        <span>{t.name}</span>
+                                        <b>{t.price}</b>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </div>
+                <div className="l-svc-strip">
+                    <span className="l-svc-title">Services, per engagement</span>
+                    <div className="l-svc-rows">
+                        {SVC_ANCHORS.map((a) => (
+                            <div className="l-svc-row" key={a.label}>
+                                <span>{a.label}</span>
+                                <b>{a.price}</b>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </section>
