@@ -1,0 +1,261 @@
+/* ============================================================
+   Ektazept landing page — /public site (app/page.js)
+   Design refs (upload/): "Ektazept Glassmorphism Startup Homepage.png"
+   (icy-blue gradient, glass panels, frosted strip, tech tile grid,
+   dark banner) + "Blue Parrot Fintech Website Design" (giant brand
+   watermark, flanking glass cards, big caps headings, data card with
+   status pills, deep-navy bottom CTA).
+   Scoped under #landing so admin styles are untouched. Larger radii
+   than the admin app (landing reads softer); everything fluid via
+   clamp() and single-column under 768px.
+   ============================================================ */
+
+#landing {
+    --l-bg-a: #EAF2FA;
+    --l-bg-b: #DCEAF8;
+    --l-ink: #0A1220;
+    --l-ink-2: #3B4A5E;
+    --l-ink-3: #6B7A90;
+    --l-accent: #2B4ACB;
+    --l-accent-soft: #E9EDFB;
+    --l-navy: #0C2C5E;
+    --l-navy-2: #12336B;
+    --l-glass: rgba(255, 255, 255, 0.66);
+    --l-glass-border: rgba(255, 255, 255, 0.75);
+    --l-shadow: 0 18px 44px rgba(23, 58, 132, 0.14);
+    --l-radius: 24px;
+    --l-pill: 999px;
+    position: relative;
+    overflow-x: clip;
+    background:
+        radial-gradient(900px 520px at 85% -80px, rgba(43, 74, 203, 0.10), transparent 62%),
+        radial-gradient(760px 480px at -140px 30%, rgba(30, 111, 240, 0.12), transparent 60%),
+        linear-gradient(180deg, var(--l-bg-a), var(--l-bg-b));
+    color: var(--l-ink-2);
+    line-height: 1.6;
+}
+
+/* Blurred blue blobs — pure decoration, disabled under reduced motion */
+#landing .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.5; pointer-events: none; z-index: 0; }
+#landing .blob-a { width: 420px; height: 420px; top: -120px; right: -80px; background: #BFD9F5; }
+#landing .blob-b { width: 360px; height: 360px; top: 40%; left: -140px; background: #D6E6F7; }
+#landing .blob-c { width: 300px; height: 300px; bottom: 8%; right: -60px; background: #E3F0FD; }
+
+#landing .l-container { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); position: relative; z-index: 1; }
+#landing section { position: relative; z-index: 1; }
+
+/* ---------- Nav (Ektazept ref: logo, links, right CTA) ---------- */
+#landing .l-nav {
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.55);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+}
+#landing .l-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+#landing .l-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--l-ink); font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+#landing .l-brand-mark { width: 34px; height: 34px; flex: none; }
+#landing .l-nav-links { display: flex; align-items: center; gap: 4px; }
+#landing .l-nav-links a {
+    text-decoration: none; color: var(--l-ink-2); font-size: 14.5px; font-weight: 500;
+    padding: 8px 14px; border-radius: var(--l-pill); transition: background .2s, color .2s;
+}
+#landing .l-nav-links a:hover { background: var(--l-accent-soft); color: var(--l-accent); }
+#landing .l-nav-links a:focus-visible { outline: 2px solid var(--l-accent); outline-offset: 2px; }
+#landing .l-nav-cta { display: flex; align-items: center; gap: 10px; }
+#landing .l-nav-cta .l-btn-primary { padding: 10px 20px; font-size: 14px; }
+
+/* ---------- Buttons ---------- */
+#landing .l-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: none; cursor: pointer; text-decoration: none; font-family: inherit;
+    font-weight: 600; border-radius: var(--l-pill); transition: box-shadow .2s, transform .2s, background .2s;
+}
+#landing .l-btn:focus-visible { outline: 2px solid var(--l-accent); outline-offset: 3px; }
+#landing .l-btn-primary { background: var(--l-accent); color: #fff; padding: 14px 26px; font-size: 15px; box-shadow: 0 12px 28px rgba(43, 74, 203, 0.28); }
+#landing .l-btn-primary:hover { background: #223CA6; transform: translateY(-1px); box-shadow: 0 16px 34px rgba(43, 74, 203, 0.34); }
+#landing .l-btn-glass { background: var(--l-glass); color: var(--l-accent); border: 1px solid var(--l-glass-border); padding: 14px 26px; font-size: 15px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#landing .l-btn-glass:hover { background: rgba(255, 255, 255, 0.85); transform: translateY(-1px); }
+#landing .l-arrow { width: 15px; height: 15px; flex: none; }
+
+/* ---------- Hero (NIVORA watermark + Ektazept headline treatment) ---------- */
+#landing .l-hero {
+    /* tall hero like the NIVORA ref: watermark band on top (anchored to the
+       hero padding box), content starts clearly below it at every viewport */
+    position: relative;
+    padding: clamp(72px, 15vw, 170px) 0 clamp(40px, 7vw, 72px);
+    text-align: center; overflow: hidden;
+}
+#landing .l-watermark {
+    position: absolute; left: 50%; top: 10px;
+    transform: translateX(-50%);
+    font-size: clamp(40px, 11vw, 130px); font-weight: 800; letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 0 40px rgba(191, 217, 245, 0.8);
+    white-space: nowrap; user-select: none; pointer-events: none; z-index: 0;
+    line-height: 1;
+}
+#landing .l-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3vw, 28px); }
+#landing .l-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #E3F0FD; color: #1D5BD6; font-size: 13.5px; font-weight: 600;
+    padding: 7px 16px; border-radius: var(--l-pill);
+}
+#landing .l-hero h1 {
+    color: var(--l-ink); font-weight: 800; letter-spacing: -0.02em;
+    font-size: clamp(34px, 6.2vw, 74px); line-height: 1.08; margin: 0;
+}
+#landing .l-hero h1 .l-accent-word { color: var(--l-accent); }
+#landing .l-hero-sub { max-width: 640px; margin: 0 auto; font-size: clamp(15px, 1.9vw, 19px); color: var(--l-ink-2); }
+#landing .l-hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* Hero glass cards (NIVORA: flanking data cards) */
+#landing .l-hero-cards { display: flex; justify-content: center; gap: clamp(14px, 2.5vw, 26px); width: 100%; margin-top: clamp(8px, 2vw, 18px); }
+#landing .l-glass-card {
+    background: var(--l-glass); border: 1px solid var(--l-glass-border);
+    border-radius: var(--l-radius); box-shadow: var(--l-shadow);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    padding: 18px 20px; text-align: left; min-width: 0;
+}
+#landing .l-card-balance { display: flex; flex-direction: column; gap: 4px; }
+#landing .l-card-label { font-size: 12.5px; font-weight: 600; color: var(--l-ink-3); letter-spacing: 0.04em; text-transform: uppercase; }
+#landing .l-card-value { font-size: clamp(22px, 3vw, 30px); font-weight: 800; color: var(--l-ink); letter-spacing: -0.01em; }
+#landing .l-card-value .l-up { color: #12805C; font-size: 0.6em; font-weight: 700; vertical-align: middle; margin-left: 6px; }
+#landing .l-card-spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin-top: 8px; }
+#landing .l-card-spark i { flex: 1; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #7EA6F2, #4D7DEB); opacity: 0.85; }
+#landing .l-card-flow { display: flex; flex-direction: column; gap: 10px; }
+#landing .l-flow-row { display: flex; align-items: center; gap: 12px; }
+#landing .l-flow-icon { width: 36px; height: 36px; flex: none; border-radius: 12px; background: #DCEBFA; display: grid; place-items: center; color: #1D5BD6; }
+#landing .l-flow-main { display: flex; flex-direction: column; min-width: 0; }
+#landing .l-flow-name { font-size: 14px; font-weight: 600; color: var(--l-ink); }
+#landing .l-flow-sub { font-size: 12.5px; color: var(--l-ink-3); }
+#landing .l-flow-amount { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--l-ink); white-space: nowrap; }
+#landing .l-paid { flex: none; background: #DFF3EA; color: #12805C; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: var(--l-pill); }
+#landing .l-hero-cards .l-glass-card { flex: 1 1 260px; max-width: 380px; }
+
+/* ---------- Feature strip (Ektazept: frosted bar, 4 items, dividers) ---------- */
+#landing .l-strip { margin-top: clamp(20px, 4vw, 40px); }
+#landing .l-strip-inner {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--l-glass); border: 1px solid var(--l-glass-border);
+    border-radius: 20px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--l-shadow); overflow: hidden;
+}
+#landing .l-strip-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px; text-align: center; }
+#landing .l-strip-item + .l-strip-item { border-left: 1px solid rgba(255, 255, 255, 0.75); }
+#landing .l-strip-item svg { width: 26px; height: 26px; color: var(--l-accent); }
+#landing .l-strip-item b { color: var(--l-ink); font-size: 15px; font-weight: 700; }
+#landing .l-strip-item span { font-size: 12.5px; color: var(--l-ink-3); }
+
+/* ---------- Section scaffolding ---------- */
+#landing .l-section { padding: clamp(56px, 9vw, 104px) 0 0; }
+#landing .l-section-head {
+    background: var(--l-glass); border: 1px solid var(--l-glass-border);
+    border-radius: 20px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--l-shadow);
+    padding: clamp(18px, 3vw, 28px) clamp(18px, 3.4vw, 32px);
+}
+#landing .l-kicker {
+    display: inline-block; background: #E3F0FD; color: #1D5BD6; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 14px; border-radius: var(--l-pill);
+}
+#landing .l-section h2 { color: var(--l-ink); font-weight: 800; letter-spacing: -0.015em; font-size: clamp(26px, 4.4vw, 46px); line-height: 1.12; margin: 0 0 14px; }
+#landing .l-section h2 .l-accent-word { color: var(--l-accent); }
+#landing .l-lede { font-size: clamp(15px, 1.8vw, 17.5px); max-width: 620px; }
+
+/* ---------- Modules section (NIVORA business-payments layout) ---------- */
+#landing .l-modules-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: start; margin-top: clamp(24px, 4vw, 44px); }
+#landing .l-modules-list { display: flex; flex-direction: column; gap: 14px; margin-top: clamp(20px, 3vw, 32px); }
+#landing .l-module { display: flex; gap: 14px; align-items: flex-start; }
+#landing .l-module-icon { width: 42px; height: 42px; flex: none; border-radius: 14px; background: #DCEBFA; display: grid; place-items: center; color: #1D5BD6; }
+#landing .l-module-icon svg { width: 22px; height: 22px; }
+#landing .l-module b { display: block; color: var(--l-ink); font-size: 15.5px; font-weight: 700; }
+#landing .l-module span { font-size: 14px; color: var(--l-ink-3); }
+
+#landing .l-data-card {
+    background: #fff; border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: var(--l-radius); box-shadow: var(--l-shadow); padding: clamp(18px, 2.5vw, 28px);
+}
+#landing .l-data-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+#landing .l-data-head b { color: var(--l-ink); font-size: 17px; font-weight: 800; }
+#landing .l-data-period { background: var(--l-accent-soft); color: var(--l-accent); font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: var(--l-pill); white-space: nowrap; }
+#landing .l-data-sub { font-size: 13px; color: var(--l-ink-3); margin-bottom: 14px; }
+#landing .l-data-rows { display: flex; flex-direction: column; }
+#landing .l-data-row { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid #EDF1F9; }
+#landing .l-data-row:first-of-type { border-top: none; }
+#landing .l-data-name { font-size: 14.5px; font-weight: 600; color: var(--l-ink); }
+#landing .l-data-name small { display: block; font-size: 12.5px; color: var(--l-ink-3); font-weight: 400; }
+#landing .l-data-amount { margin-left: auto; font-size: 15px; font-weight: 700; color: var(--l-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Tech grid (Ektazept 3×4 white tiles) ---------- */
+#landing .l-tech-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: clamp(22px, 3.5vw, 36px); }
+#landing .l-tech-tile {
+    background: #fff; border: 1px solid #E6ECF8; border-radius: 18px;
+    box-shadow: 0 8px 22px rgba(23, 58, 132, 0.08);
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-width: 0;
+}
+#landing .l-tech-dot { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; }
+#landing .l-tech-tile b { display: block; font-size: 14px; font-weight: 700; color: var(--l-ink); }
+#landing .l-tech-tile span { font-size: 12px; color: var(--l-ink-3); }
+
+/* ---------- Dark CTA banner (NIVORA navy cutout + Ektazept copy pattern) ---------- */
+#landing .l-banner {
+    position: relative; z-index: 1;
+    margin: clamp(64px, 10vw, 116px) auto 0;
+    max-width: 1180px;
+    padding: 0 clamp(16px, 4vw, 40px);
+}
+#landing .l-banner-inner {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--l-navy-2), var(--l-navy));
+    border-radius: 28px; padding: clamp(36px, 6vw, 72px) clamp(24px, 5vw, 72px);
+    color: rgba(255, 255, 255, 0.85);
+}
+#landing .l-banner-globe { position: absolute; right: -90px; bottom: -110px; width: 340px; height: 340px; opacity: 0.5; color: #4D7DEB; pointer-events: none; }
+#landing .l-banner h2 { color: #fff; font-weight: 800; font-size: clamp(26px, 4.2vw, 44px); line-height: 1.14; margin: 0 0 14px; letter-spacing: -0.01em; max-width: 560px; }
+#landing .l-banner p { max-width: 520px; margin: 0 0 26px; font-size: clamp(15px, 1.8vw, 17px); }
+#landing .l-banner .l-btn-glass { background: #fff; color: var(--l-navy); border: none; padding: 15px 28px; }
+#landing .l-banner .l-btn-glass:hover { background: #E9EFFC; }
+
+/* ---------- Footer ---------- */
+#landing .l-footer { margin-top: clamp(40px, 6vw, 64px); background: rgba(255, 255, 255, 0.55); border-top: 1px solid rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#landing .l-footer-inner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px;
+    /* keep the container's horizontal gutters (l-container's padding is a
+       shorthand that this padding property would otherwise override) */
+    padding: 20px 0;
+    padding-left: clamp(16px, 4vw, 40px);
+    padding-right: clamp(16px, 4vw, 40px);
+    font-size: 13.5px; color: var(--l-ink-3);
+}
+#landing .l-footer a { color: var(--l-ink-2); text-decoration: none; font-weight: 600; }
+#landing .l-footer a:hover { color: var(--l-accent); }
+#landing .l-footer a:focus-visible { outline: 2px solid var(--l-accent); outline-offset: 2px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+    #landing .l-modules-grid { grid-template-columns: 1fr; }
+    #landing .l-tech-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #landing .l-nav-links { display: none; }   /* logo + CTA stay; landing is single-page */
+}
+@media (max-width: 720px) {
+    #landing .l-hero-cards { flex-direction: column; align-items: stretch; }
+    #landing .l-hero-cards .l-glass-card { max-width: none; }
+    #landing .l-strip-inner { grid-template-columns: repeat(2, 1fr); }
+    #landing .l-strip-item:nth-child(3) { border-left: none; }
+    #landing .l-strip-item:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, 0.75); }
+    #landing .l-banner-inner { border-radius: 22px; }
+    #landing .l-banner-globe { width: 240px; height: 240px; right: -70px; bottom: -90px; }
+}
+@media (max-width: 480px) {
+    #landing .l-hero-ctas { flex-direction: column; align-items: stretch; }
+    #landing .l-nav-cta .l-btn-primary { padding: 9px 16px; font-size: 13px; }
+    #landing .l-brand { font-size: 16px; }
+    #landing .l-tech-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+    #landing .blob { display: none; }
+    #landing * { transition: none !important; }
+}
