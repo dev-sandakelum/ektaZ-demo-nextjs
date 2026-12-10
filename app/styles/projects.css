@@ -215,9 +215,17 @@
 }
 .progress-ring-text {
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     fill: var(--ink-2);
+}
+
+/* Priority chip under the card title (linear bar removed — ring is the
+   single progress indicator). */
+.project-card-tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
 }
 
 /* --- List view (grouped rows) --- */

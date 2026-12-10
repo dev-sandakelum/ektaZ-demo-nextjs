@@ -16,7 +16,7 @@ import { DropdownMenu } from '@/components/ui/DropdownMenu';
 import {
     PageHeader, Btn, IconBtn, KpiGrid, KpiCard, FiltersBar, SearchBox, SelectInput,
     EmptyState, StatusBadge, PriorityTag, DetailGrid, DetailItem, DetailList, DetailRow,
-    ProgressBar, TeamAvatar,
+    TeamAvatar,
 } from '@/components/ui/primitives';
 
 const STATUS_TONE = { 'In progress': 'info', Planning: 'warning', Completed: 'success', Archived: 'neutral' };
@@ -147,11 +147,14 @@ export default function ProjectsView() {
                         <DetailItem label="Due"><span className="mono">{fmtDateFull(p.dueDate)}</span></DetailItem>
                         <DetailItem label="Priority"><PriorityTag label={p.priority} tone={p.priority} /></DetailItem>
                     </DetailGrid>
-                    <h3>Progress — {p.progress}%</h3>
-                    <ProgressBar value={p.progress} style={{ height: 8 }} />
+                    <h3>Progress</h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <ProgressRing value={p.progress} size={44} />
+                        <span className="mono" style={{ color: 'var(--ink-2)' }}>{p.progress}% complete</span>
+                    </div>
                     <h3>Budget</h3>
                     <DetailList>
-                        <DetailRow label="Budget"><span className="mono">${Number(p.budget).toLocaleString('en-US')}</span></DetailRow>
+                        <DetailRow label="Allocated"><span className="mono">${Number(p.budget).toLocaleString('en-US')}</span></DetailRow>
                         <DetailRow label="Spent"><span className="mono" style={overBudget ? { color: 'var(--negative)' } : undefined}>${Number(p.spent).toLocaleString('en-US')}</span></DetailRow>
                         <DetailRow label="Remaining"><span className="mono">${(p.budget - p.spent).toLocaleString('en-US')}</span></DetailRow>
                         <DetailRow label="Utilization">{((p.spent / p.budget) * 100).toFixed(0)}%</DetailRow>
@@ -394,7 +397,6 @@ function ListView({ projects, onOpen, onProgress, actions }) {
                                 <PriorityTag label={p.priority} tone={p.priority} />
                                 <div className="project-row-progress">
                                     <ProgressRing value={p.progress} size={34} />
-                                    <span className="mono project-row-progress-text">{p.progress}%</span>
                                 </div>
                                 <div className="project-row-team">
                                     {(p.team || []).map((m) => <TeamAvatar key={m} title={m}>{m}</TeamAvatar>)}
@@ -571,15 +573,13 @@ function ProjectCardBody({ project, onOpen, onProgress, actions }) {
                 <div>
                     <h3 className="project-name">{project.name}</h3>
                     <p className="project-client">{project.client}</p>
+                    <div className="project-card-tags">
+                        <PriorityTag label={project.priority} tone={project.priority} />
+                    </div>
                 </div>
+                {/* Single progress indicator: the ring carries the value,
+                    the old linear bar + standalone % text were redundant. */}
                 <ProgressRing value={project.progress} size={40} />
-            </div>
-            <div className="project-progress-section">
-                <div className="project-progress-header">
-                    <PriorityTag label={project.priority} tone={project.priority} />
-                    <span className="progress-value">{project.progress}%</span>
-                </div>
-                <ProgressBar value={project.progress} />
             </div>
             <div className="project-details-grid">
                 <div className="project-detail">
@@ -631,7 +631,7 @@ function ProgressRing({ value, size = 36 }) {
                 transform={`rotate(-90 ${size / 2} ${size / 2})`}
             />
             <text x={size / 2} y={size / 2} className="progress-ring-text" dominantBaseline="central" textAnchor="middle">
-                {value}
+                {value}%
             </text>
         </svg>
     );
