@@ -2,25 +2,16 @@
 // Ektazept, Inc. is the company this whole demo belongs to — its profile
 // lives in lib/seeds.js (companyProfile, departments, locations, services
 // catalog with plan tiers, client projects). Every name, price and number
-// on this page comes from there: Portland OR + Austin TX offices, 91 people,
-// six departments, SaaS platforms (POS / CRM / LMS) with their full tier
-// ladders, plus rollout services and client projects.
+// on this page comes from there: founded 2021, Portland OR + Austin TX,
+// 91 people, six departments, SaaS platforms (POS / CRM / LMS) with their
+// full tier ladders, plus rollout services and client projects.
 //
 // This page is for visitors who just want to know about Ektazept. The
 // internal system that runs the company is a separate thing at /admin
 // (staff only) — it appears here solely as a quiet "Staff sign-in" link.
 //
-// Visual language (this revision) from the uploaded UI refs:
-//   - "Ui Kit.jpg"            → white modal-grade cards (radius 16–24,
-//                                hairline #E5E5E5 borders, soft shadows),
-//                                pill chips, quiet grayscale surfaces.
-//   - "File preview ui …"      → light editorial canvas with fine vertical
-//                                grid lines, serif display over sans body,
-//                                borderless gray fills, black pill CTAs,
-//                                inline black progress bars.
-//   - "SaaS Dashboard …"       → one deep-navy hero card as the page's
-//                                focal anchor, compact stat rows.
-// Brand year: ektazept est. 2026 (companyProfile.foundedYear).
+// Visual language from upload/ refs: icy-blue glass, brand watermark,
+// frosted strip, navy banner.
 
 import Link from 'next/link';
 import './styles/landing.css';
@@ -28,19 +19,19 @@ import Ic from '@/components/ui/Ic';
 
 export const metadata = {
     title: 'Ektazept — about us',
-    description: 'Ektazept, Inc. — business software & services. Founded and run from Portland, OR. 91 people, offices in Portland and Austin. SaaS plans from $39/mo; client projects in flight.',
+    description: 'Ektazept, Inc. — business software & services. Founded 2021 in Portland, OR. 91 people, offices in Portland and Austin. SaaS plans from $39/mo; client projects in flight.',
 };
 
 // Company facts — lib/seeds.js: companyProfile, departments, locations.
 const GLANCE = [
-    { icon: 'clock', name: 'Founded', sub: 'Portland, Oregon', value: '2026' },
+    { icon: 'clock', name: 'Founded', sub: 'Portland, Oregon', value: '2021' },
     { icon: 'user', name: 'People', sub: 'Six departments', value: '91' },
     { icon: 'box', name: 'Offices', sub: 'Portland HQ · Austin, TX', value: '2' },
 ];
 
 const OFFICES = [
-    { name: 'HQ — Portland', sub: '1200 SW Market St, Portland', value: '71 people' },
-    { name: 'Austin office', sub: '3300 Congress Ave, Austin', value: '20 people' },
+    { name: 'HQ — Portland', sub: '1200 SW Market St, Portland, OR', value: '71 people' },
+    { name: 'Austin office', sub: '3300 Congress Ave, Austin, TX', value: '20 people' },
 ];
 
 // What we do — one line each (service catalog, lib/seeds.js).
@@ -119,8 +110,8 @@ const SVC_ANCHORS = [
 // Client projects (projects seeds) — name, client, status, progress, team
 // and window are public; budget/spent stay internal, off this page.
 // Team initials map to the employees seeds (JS = John Smith, …).
-// Banners are AI-generated abstract illustrations (no product claims);
-// 1080w WebP in public/images/projects/.
+// Banners are AI-generated abstract illustrations in the site's icy-blue
+// glass language (no product claims); 1080w WebP in public/images/projects/.
 const PROJECTS = [
     { icon: 'edit', client: 'Acme Corporation', name: 'Website redesign', status: 'In progress', cls: 'live', progress: 65, dates: 'Nov 2026 – Jan 2027', team: ['JS', 'MC', 'ED'], desc: 'Full redesign of the public site with a new design system.', img: '/images/projects/prj-website.webp' },
     { icon: 'phone', client: 'TechStart Inc', name: 'Mobile app', status: 'In progress', cls: 'live', progress: 40, dates: 'Dec 2026 – Feb 2027', team: ['SJ', 'DW'], desc: 'Cross-platform companion app for the main product.', img: '/images/projects/prj-mobile.webp' },
@@ -128,7 +119,8 @@ const PROJECTS = [
     { icon: 'move', client: 'Innovation Labs', name: 'Cloud migration', status: 'Planning', cls: 'plan', progress: 15, dates: 'Jan 2027 – Mar 2027', team: ['MC', 'ED', 'DW'], desc: 'Move on-prem workloads to managed cloud.', img: '/images/projects/prj-cloud.webp' },
 ];
 
-// Departments with their heads (departments seeds).
+// Departments with their heads (departments seeds) — dot colors echo the
+// original tech-tile palette.
 const DEPARTMENTS = [
     { code: 'En', bg: '#1B1D26', name: 'Engineering', head: 'John Smith', people: 42 },
     { code: 'Pr', bg: '#0E74C4', name: 'Product', head: 'Sarah Johnson', people: 11 },
@@ -141,6 +133,10 @@ const DEPARTMENTS = [
 export default function AboutPage() {
     return (
         <div id="landing">
+            <div className="blob blob-a" aria-hidden="true" />
+            <div className="blob blob-b" aria-hidden="true" />
+            <div className="blob blob-c" aria-hidden="true" />
+
             {/* Nav */}
             <header className="l-nav">
                 <div className="l-container l-nav-inner">
@@ -150,7 +146,6 @@ export default function AboutPage() {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img className="l-brand-logo" src="/images/favicon.png" alt="Ektazept logo" />
                         Ektazept
-                        <span className="l-brand-est">est. 2026</span>
                     </Link>
                     <nav className="l-nav-links" aria-label="About this company">
                         <a href="#about">About</a>
@@ -171,42 +166,37 @@ export default function AboutPage() {
                 </div>
             </header>
 
-            {/* Hero — who Ektazept is (File-preview ref: serif display over
-                sans body; SaaS ref: deep-navy focal card; strip: pill stats) */}
+            {/* Hero — who Ektazept is */}
             <section className="l-hero" id="about">
+                {/* watermark is a direct child of .l-hero (NOT .l-hero-inner,
+                    which is position:relative) so it anchors to the hero's
+                    padding box, above the content band */}
+                <span className="l-watermark" aria-hidden="true">EKTazept</span>
                 <div className="l-container l-hero-inner">
-                    <span className="l-badge">
-                        <i className="l-badge-dot" aria-hidden="true" />
-                        Ektazept, Inc. · est. 2026
-                    </span>
-                    <h1>Business software, <span className="l-accent-word">built and run</span> in-house.</h1>
+                    <span className="l-badge">Ektazept, Inc. · est. 2021</span>
+                    <h1>We build business software. <span className="l-accent-word">We run on it too.</span></h1>
                     <p className="l-hero-sub">
-                        Ektazept, Inc. is a business-software company working out of Portland and Austin.
-                        91 people across six departments build SaaS platforms — POS, CRM and LMS — and
-                        deliver the services that roll them out. We run the company on the same system
-                        we sell.
+                        Ektazept, Inc. is a business-software company founded in Portland in 2021.
+                        From offices in Portland and Austin, 91 people across six departments build
+                        SaaS platforms — POS, CRM and LMS — and deliver the services that roll them out.
                     </p>
                     <div className="l-hero-ctas">
-                        <a href="#plans" className="l-btn l-btn-primary">
-                            See plans
+                        <a href="#work" className="l-btn l-btn-primary">
+                            See what we do
                             <Ic name="upArrow" width={15} height={15} className="l-arrow" />
                         </a>
-                        <a href="#projects" className="l-btn l-btn-ghost">See projects</a>
+                        <a href="#plans" className="l-btn l-btn-glass">See plans</a>
                     </div>
 
-                    {/* SaaS-ref hero card: one deep-navy focal band above the
-                        fact rows; same glass art language as the banners. */}
+                    {/* Platform-suite art — one visual band above the fact
+                        cards; same glass language as the banners below. */}
                     <div className="l-hero-art">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src="/images/landing/hero-suite.webp" alt="Abstract illustration of the three Ektazept platforms" loading="eager" />
-                        <div className="l-hero-art-note">
-                            <b>One suite — POS · CRM · LMS.</b>
-                            <span>The platforms our services teams roll out.</span>
-                        </div>
                     </div>
 
                     <div className="l-hero-cards">
-                        <div className="l-plain-card l-card-flow">
+                        <div className="l-glass-card l-card-flow">
                             <span className="l-card-label">At a glance</span>
                             {GLANCE.map((r) => (
                                 <div className="l-flow-row" key={r.name}>
@@ -219,7 +209,7 @@ export default function AboutPage() {
                                 </div>
                             ))}
                         </div>
-                        <div className="l-plain-card l-card-flow">
+                        <div className="l-glass-card l-card-flow">
                             <span className="l-card-label">Where we are</span>
                             {OFFICES.map((o) => (
                                 <div className="l-flow-row" key={o.name}>
@@ -236,16 +226,15 @@ export default function AboutPage() {
                     </div>
 
                     <div className="l-strip">
-                        {LINES.map((s, i) => (
-                            <div className="l-strip-item" key={s.b}>
-                                <span className="l-strip-num" aria-hidden="true">0{i + 1}</span>
-                                <div className="l-strip-body">
+                        <div className="l-strip-inner">
+                            {LINES.map((s) => (
+                                <div className="l-strip-item" key={s.b}>
+                                    <Ic name={s.icon} width={26} height={26} />
                                     <b>{s.b}</b>
                                     <span>{s.span}</span>
                                 </div>
-                                <Ic name={s.icon} width={24} height={24} className="l-strip-ic" />
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
                 </div>
             </section>
@@ -253,10 +242,8 @@ export default function AboutPage() {
             {/* What we do */}
             <section className="l-section l-container" id="work">
                 <div className="l-section-head">
-                    <div>
-                        <span className="l-kicker">What we do</span>
-                        <h2>Products first. <span className="l-accent-word">Services around them.</span></h2>
-                    </div>
+                    <span className="l-kicker">What we do</span>
+                    <h2>Products first. <span className="l-accent-word">Services around them.</span></h2>
                     <p className="l-lede">
                         Our platforms are built in-house and billed as simple entry plans. Around
                         them, our services teams design the rollout, move the data and stay on as
@@ -298,10 +285,8 @@ export default function AboutPage() {
             {/* Projects we did */}
             <section className="l-section l-container" id="projects">
                 <div className="l-section-head">
-                    <div>
-                        <span className="l-kicker">Projects</span>
-                        <h2>Work in flight, <span className="l-accent-word">work delivered.</span></h2>
-                    </div>
+                    <span className="l-kicker">Projects</span>
+                    <h2>Work in flight, <span className="l-accent-word">work delivered.</span></h2>
                     <p className="l-lede">
                         Four engagements right now across our clients — two in flight, one delivered
                         and one ramping. The same delivery teams that built the platforms run these.
@@ -343,10 +328,8 @@ export default function AboutPage() {
             {/* Plans */}
             <section className="l-section l-container" id="plans">
                 <div className="l-section-head">
-                    <div>
-                        <span className="l-kicker">Plans</span>
-                        <h2>Pick a tier. <span className="l-accent-word">Or talk to us.</span></h2>
-                    </div>
+                    <span className="l-kicker">Plans</span>
+                    <h2>Pick a tier. <span className="l-accent-word">Or talk to us.</span></h2>
                     <p className="l-lede">
                         Every platform ships in four tiers, from a first workspace to an unlimited
                         roll-out — and services are quoted per engagement.
@@ -399,10 +382,8 @@ export default function AboutPage() {
             {/* Team */}
             <section className="l-section l-container" id="team">
                 <div className="l-section-head">
-                    <div>
-                        <span className="l-kicker">Team</span>
-                        <h2>Six departments, <span className="l-accent-word">91 people.</span></h2>
-                    </div>
+                    <span className="l-kicker">Team</span>
+                    <h2>Six departments, <span className="l-accent-word">91 people.</span></h2>
                     <p className="l-lede">
                         Engineering builds the platforms; Product, Sales, Marketing, HR and Finance
                         take them to customers and keep the company running.
@@ -421,19 +402,26 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* Contact — navy focal card (SaaS-ref hero), serif headline */}
+            {/* Contact — art backdrop under the navy banner */}
             <section className="l-banner" id="contact">
-                <div className="l-container l-banner-inner">
+                <div className="l-banner-inner">
                     <div className="l-banner-art" aria-hidden="true">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src="/images/landing/contact-wave.webp" alt="" loading="lazy" />
                     </div>
+                    <svg className="l-banner-globe" viewBox="0 0 200 200" aria-hidden="true">
+                        <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                        <ellipse cx="100" cy="100" rx="96" ry="38" fill="none" stroke="currentColor" strokeWidth="1.1" />
+                        <ellipse cx="100" cy="100" rx="40" ry="96" fill="none" stroke="currentColor" strokeWidth="1.1" />
+                        <path d="M18 88c30 8 56-6 84 2s54 26 80 18" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                        <path d="M22 118c28-6 52 10 80 4s56-22 76-14" fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.7" />
+                    </svg>
                     <h2>Get in touch.</h2>
                     <p>
                         Questions about plans, product or support — write to us and the right
                         team answers.
                     </p>
-                    <a href="mailto:billing@ektazept.io" className="l-btn l-banner-btn">
+                    <a href="mailto:billing@ektazept.io" className="l-btn l-btn-glass">
                         <Ic name="mail" width={15} height={15} className="l-arrow" />
                         billing@ektazept.io
                     </a>
@@ -447,7 +435,6 @@ export default function AboutPage() {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src="/images/favicon.png" alt="" />
                         Ektazept
-                        <span className="l-footer-est">est. 2026</span>
                     </span>
                     <div className="l-footer-right">
                         <span>© 2026 Ektazept, Inc.</span>

@@ -29,7 +29,7 @@ export default function OrganizationView() {
             children: (
                 <>
                     <Field name="name" label="Legal name" required {...form.bind('name')} />
-                    <Field name="tagline" label="Tagline" placeholder="est. 2026 · Portland, OR" {...form.bind('tagline')} />
+                    <Field name="tagline" label="Tagline" placeholder="est. 2021 · Portland, OR" {...form.bind('tagline')} />
                     <Field name="domain" label="Domain" required {...form.bind('domain')} />
                     <Field name="billingEmail" label="Billing email" type="email" required {...form.bind('billingEmail')} />
                     <Field name="currency" label="Currency" type="select" required options={['USD ($)', 'EUR (€)', 'GBP (£)', 'INR (₹)', 'AUD (A$)', 'CAD (C$)']} {...form.bind('currency')} />
