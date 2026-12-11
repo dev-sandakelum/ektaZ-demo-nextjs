@@ -16,6 +16,11 @@
             --line: #E6E8EF;
             --hairline: rgba(27, 29, 38, 0.08);
 
+            /* Form fields + upload surfaces (UI-kit / file-upload refs) */
+            --field: #F4F4F5;
+            --field-ink: #71717A;
+            --drop: #F1F2F4;
+
             /* Text roles */
             --ink: #1B1D26;
             --ink-2: #54586B;

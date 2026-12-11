@@ -26,39 +26,43 @@
     font-size: 14px;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons — pill pair from the upload-wizard ref ---------- */
 .btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: var(--radius-s);
+    height: 40px;
+    padding: 0 22px;
+    border-radius: 999px;
     font-family: var(--font);
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
     border: none;
     white-space: nowrap;
-    transition: background 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+    transition: background 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.1s var(--ease);
 }
+.btn:active { transform: scale(0.98); }
 .btn svg {
     width: 16px; height: 16px;
     stroke: currentColor; fill: none;
     stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
 
-.btn-primary { background: var(--ink); color: #fff; }
-.btn-primary:hover { background: #000; }
+/* Primary — solid near-black pill */
+.btn-primary { background: #0A0A0A; color: #fff; }
+.btn-primary:hover { background: #1A1A1A; }
 
+/* Secondary — white pill on the panel canvas */
 .btn-secondary {
     background: var(--surface);
     color: var(--ink);
     border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(27, 29, 38, 0.06);
 }
-.btn-secondary:hover { background: var(--raised); }
+.btn-secondary:hover { border-color: #D4D4D8; }
 
-.btn-sm { height: 30px; padding: 0 10px; font-size: 13px; gap: 6px; }
+.btn-sm { height: 32px; padding: 0 14px; font-size: 13px; gap: 6px; }
 .btn-sm svg { width: 14px; height: 14px; }
 
 /* ---------- KPI / stat cards ---------- */
