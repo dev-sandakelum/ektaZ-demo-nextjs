@@ -692,7 +692,6 @@ function ImageComposer({ initial, onChange }) {
     const [url, setUrl] = useState(initial?.url || '');
     const [dataUrl, setDataUrl] = useState('');
     const [err, setErr] = useState('');
-    const [dragOver, setDragOver] = useState(false);
 
     const build = (r, m, c, u, d) => {
         if (m === 'preset') return { ratio: r, cover: c, url: '' };
@@ -780,46 +779,8 @@ function ImageComposer({ initial, onChange }) {
             ) : null}
             {mode === 'upload' ? (
                 <>
-                    {dataUrl ? (
-                        <div className="img-file-card">
-                            <span className="img-file-badge">
-                                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></svg>
-                            </span>
-                            <div className="img-file-meta">
-                                <div className="img-file-name">Uploaded image</div>
-                                <div className="img-file-size">Resized to 720px · JPEG</div>
-                                <div className="img-file-progress" aria-hidden="true"><span /></div>
-                            </div>
-                            <button
-                                type="button" className="img-file-x" title="Remove upload"
-                                aria-label="Remove upload"
-                                onClick={() => { setDataUrl(''); emit(build(ratio, 'upload', cover, url, '')); }}
-                            >
-                                <svg viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-                            </button>
-                        </div>
-                    ) : (
-                        <label
-                            className={`img-drop${dragOver ? ' over' : ''}`}
-                            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-                            onDragLeave={() => setDragOver(false)}
-                            onDrop={(e) => { e.preventDefault(); setDragOver(false); onFile(e.dataTransfer.files?.[0]); }}
-                        >
-                            <input
-                                type="file" accept="image/*"
-                                onChange={(e) => onFile(e.target.files?.[0])}
-                                aria-label="Upload an image"
-                            />
-                            <span className="img-drop-tile">
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
-                                    <path d="M12 12v9" /><path d="m8 16 4-4 4 4" />
-                                </svg>
-                            </span>
-                            <span className="img-drop-title">Drop your image here or <b>browse</b></span>
-                            <span className="img-drop-sub">JPG, PNG, WebP or GIF — resized to 720px before it is stored</span>
-                        </label>
-                    )}
+                    <input type="file" accept="image/*" className="img-file-input" onChange={(e) => onFile(e.target.files?.[0])} />
+                    <p className="form-hint">Resized to 720px on the longest side before it is stored — no giant files.</p>
                 </>
             ) : null}
             {err ? <p className="form-hint img-err">{err}</p> : null}

@@ -25,7 +25,7 @@ body.modal-open { overflow: hidden; }
 .modal {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: var(--radius-l);
     width: 100%;
     max-width: 480px;
     box-shadow: 0 24px 48px -16px rgba(27, 29, 38, 0.3);
@@ -71,9 +71,9 @@ body.modal-open { overflow: hidden; }
     padding: 14px 20px;
     border-top: 1px solid var(--line);
     background: var(--bg);
-    border-radius: 0 0 16px 16px;
+    border-radius: 0 0 var(--radius-l) var(--radius-l);
 }
-.modal-overlay.open .modal-footer { border-radius: 0 0 16px 16px; }
+.modal-overlay.open .modal-footer { border-radius: 0 0 var(--radius-l) var(--radius-l); }
 
 .confirm-message { color: var(--ink-2); font-size: 14px; line-height: 1.6; }
 
@@ -197,67 +197,43 @@ body.modal-open { overflow: hidden; }
 .form-field.half { display: inline-block; width: calc(50% - 6px); margin-right: 12px; }
 .form-field.half:nth-of-type(2n) { margin-right: 0; }
 
-/* Field label — semibold, above the control (UI-kit "Add New Task" ref) */
 .form-field label {
     display: block;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    margin-bottom: 6px;
 }
 .req { color: var(--negative); }
 
-/* Controls — borderless gray fill, 48px height, 10px radius (UI-kit ref) */
 .form-field input,
 .form-field select,
 .form-field textarea {
     width: 100%;
-    height: 46px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    padding: 8px 10px;
     font-family: var(--font);
     font-size: 14px;
     color: var(--ink);
-    background: var(--field);
-    transition: border-color 0.15s var(--ease), background 0.15s var(--ease), box-shadow 0.15s var(--ease);
+    background: var(--surface);
+    transition: border-color 0.15s var(--ease);
 }
-.form-field textarea { resize: vertical; min-height: 96px; height: auto; padding: 12px 14px; line-height: 1.55; }
-.form-field select {
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    padding-right: 38px;
-}
-.form-field input::placeholder,
-.form-field textarea::placeholder { color: var(--field-ink); }
-.form-field input:hover,
-.form-field select:hover,
-.form-field textarea:hover { background: #ECECEF; }
+.form-field textarea { resize: vertical; min-height: 72px; }
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
     outline: none;
-    background: var(--surface);
-    border-color: var(--line);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--accent);
 }
 .form-field input.invalid,
 .form-field select.invalid,
-.form-field textarea.invalid { background: var(--negative-soft); border-color: transparent; }
+.form-field textarea.invalid { border-color: var(--negative); }
 
 .form-field input[type="date"],
-.form-field input[type="time"],
-.form-field input[type="datetime-local"] { color-scheme: light; }
+.form-field input[type="time"] { color-scheme: light; }
 
-/* Range stays a native slider, not a 46px box */
-.form-field input[type="range"] {
-    height: auto; padding: 8px 2px; background: transparent; border: none; accent-color: var(--accent);
-}
-
-.form-hint { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+.form-hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
 
 .form-error {
     font-size: 12px;
@@ -283,20 +259,20 @@ body.modal-open { overflow: hidden; }
     gap: 0 12px;
 }
 
-/* Line item editor (invoices, orders) — gray fill cells, no borders */
-.item-editor { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+/* Line item editor (invoices, orders) */
+.item-editor { border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
 .item-editor-head,
 .item-editor-row {
     display: grid;
     grid-template-columns: 1fr 80px 100px 100px 32px;
     gap: 8px;
     align-items: center;
-    padding: 10px 12px;
+    padding: 8px 10px;
 }
 .item-editor-head {
     background: var(--bg);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--ink-3);
     border-bottom: 1px solid var(--line);
 }
@@ -304,21 +280,12 @@ body.modal-open { overflow: hidden; }
 .item-editor-row:last-of-type { border-bottom: none; }
 .item-editor-row input {
     width: 100%;
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 8px;
     font-family: var(--font);
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--ink);
-}
-.item-editor-row input::placeholder { color: var(--field-ink); }
-.item-editor-row input:focus {
-    outline: none;
-    background: var(--surface);
-    border-color: var(--line);
-    box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .item-editor-row input[type="number"] { font-family: var(--mono); font-size: 12.5px; }
 .item-editor-row .item-total {
@@ -329,21 +296,21 @@ body.modal-open { overflow: hidden; }
     font-variant-numeric: tabular-nums;
 }
 .item-remove {
-    width: 30px; height: 30px;
+    width: 26px; height: 26px;
     padding: 0;
     background: none;
     border: none;
-    border-radius: 8px;
+    border-radius: 6px;
     color: var(--ink-3);
     cursor: pointer;
     display: grid; place-items: center;
 }
 .item-remove:hover { background: var(--negative-soft); color: var(--negative); }
-.item-remove svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.item-remove svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
 
 .item-editor-add {
     width: 100%;
-    padding: 10px;
+    padding: 8px;
     background: none;
     border: none;
     border-top: 1px solid var(--line);
@@ -369,14 +336,14 @@ body.modal-open { overflow: hidden; }
 .item-editor-totals .t-value { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
 .item-editor-totals .grand .t-value { font-size: 15px; }
 
-/* ---------- Dropdown menus (white popover, 16px radius — UI-kit ref) ---------- */
+/* ---------- Dropdown menus ---------- */
 .menu-popup {
     position: fixed;
     z-index: 1500;
     min-width: 180px;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: var(--radius-m);
     box-shadow: 0 12px 32px -8px rgba(27, 29, 38, 0.25);
     padding: 4px;
     animation: menu-in 0.12s var(--ease);
@@ -1257,17 +1224,16 @@ body.modal-open { overflow: hidden; }
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    padding: 8px 10px;
     cursor: pointer;
     font-size: 13.5px;
     color: var(--ink);
-    background: var(--field);
-    transition: background 0.15s var(--ease);
+    background: var(--surface);
 }
-.platform-option:hover { background: #ECECEF; }
-.platform-option.on { border-color: var(--line); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
+.platform-option:hover { border-color: var(--accent); }
+.platform-option.on { border-color: var(--accent); background: var(--accent-soft); }
 .platform-option input { width: auto; margin: 0; accent-color: var(--accent); }
 
 /* share dialog */
@@ -1470,16 +1436,16 @@ body.modal-open { overflow: hidden; }
 .pf-stats-row { padding: 3px 0; }
 .pf-stats-row input {
     width: 100%;
-    padding: 7px 8px;
-    border: 1px solid transparent;
-    border-radius: 8px;
+    padding: 5px 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
     background: var(--surface);
     font-family: var(--mono);
     font-size: 12px;
     color: var(--ink);
     text-align: right;
 }
-.pf-stats-row input:focus { outline: none; background: var(--surface); border-color: var(--line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pf-stats-row input:focus { outline: none; border-color: var(--accent); }
 .pf-stats .form-hint { margin-top: 8px; }
 
 /* image composer — ratio picker, source tabs, cover gallery, preview */
@@ -1487,24 +1453,22 @@ body.modal-open { overflow: hidden; }
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 .ratio-option {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 64px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: var(--field);
-    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    padding: 9px 10px;
     cursor: pointer;
     text-align: left;
     font-family: inherit;
-    transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
-.ratio-option:hover { background: #ECECEF; }
-.ratio-option.on { border-color: var(--line); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ratio-option:hover { border-color: var(--accent); }
+.ratio-option.on { border-color: var(--accent); background: var(--accent-soft); }
 .ratio-thumb {
     display: flex;
     align-items: flex-end;
@@ -1525,32 +1489,23 @@ body.modal-open { overflow: hidden; }
 .ratio-txt b { font-size: 12.5px; color: var(--ink); }
 .ratio-txt small { font-size: 10.5px; color: var(--ink-3); line-height: 1.35; }
 
-/* Source tabs — segmented control on the gray drop surface */
-.img-source {
-    display: inline-flex;
-    gap: 4px;
-    margin-bottom: 10px;
-    padding: 3px;
-    background: var(--field);
-    border-radius: 999px;
-}
+.img-source { display: inline-flex; gap: 6px; margin-bottom: 10px; }
 .img-source-tab {
-    border: none;
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: transparent;
+    background: var(--surface);
     color: var(--ink-2);
-    padding: 6px 14px;
+    padding: 4px 12px;
     font-size: 12.5px;
     font-weight: 500;
     cursor: pointer;
     font-family: inherit;
-    transition: background 0.15s var(--ease), color 0.15s var(--ease);
 }
-.img-source-tab:hover { color: var(--ink); }
+.img-source-tab:hover { border-color: var(--accent); color: var(--ink); }
 .img-source-tab.on {
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 2px 8px rgba(27, 29, 38, 0.08);
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
 }
 .cover-gallery {
     display: grid;
@@ -1581,144 +1536,18 @@ body.modal-open { overflow: hidden; }
     padding: 3px 4px 4px;
     text-align: center;
 }
-
-/* Link input — borderless gray field (matches form controls) */
-.img-url-input {
+.img-url-input, .img-file-input {
     width: 100%;
-    height: 46px;
-    padding: 0 14px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: var(--field);
-    font-size: 14px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    font-size: 13px;
     color: var(--ink);
     font-family: inherit;
 }
-.img-url-input::placeholder { color: var(--field-ink); }
-.img-url-input:focus {
-    outline: none;
-    background: var(--surface);
-    border-color: var(--line);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-}
+.img-url-input:focus, .img-file-input:focus { outline: none; border-color: var(--accent); }
 .img-err { color: var(--negative); }
-
-/* Drop zone — flat gray card, white icon tile (file-upload ref).
-   Scoped .form-field .img-drop so the generic .form-field label rule
-   (display:block / font-size / margin) cannot flatten it. */
-.form-field .img-drop {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 200px;
-    margin: 0 0 10px;
-    padding: 24px;
-    background: var(--drop);
-    border-radius: 10px;
-    cursor: pointer;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 400;
-    transition: background 0.15s var(--ease);
-}
-.form-field .img-drop:hover { background: #E9EAEE; }
-.form-field .img-drop.over { background: var(--accent-soft); }
-.form-field .img-drop input[type="file"] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-}
-.form-field .img-drop-tile {
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    background: var(--surface);
-    border-radius: 14px;
-    box-shadow: 0 4px 16px -6px rgba(27, 29, 38, 0.18);
-}
-.form-field .img-drop-tile svg { width: 24px; height: 24px; stroke: var(--ink); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.form-field .img-drop-title { display: block; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-.form-field .img-drop-title b { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.form-field .img-drop-sub { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; margin-top: -4px; }
-
-/* Uploaded file card — white, 1px border, type badge (file-upload ref) */
-.img-file-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    background: var(--surface);
-    border: 1px solid #E5E5E5;
-    border-radius: 10px;
-    padding: 10px 12px;
-}
-.img-file-badge {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    background: var(--field);
-    border-radius: 10px;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: var(--ink-2);
-}
-.img-file-badge svg { width: 20px; height: 20px; stroke: var(--ink); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.img-file-meta { flex: 1; min-width: 0; }
-.img-file-name {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.img-file-size { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
-.img-file-x {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    flex-shrink: 0;
-    background: none;
-    border: none;
-    border-radius: 8px;
-    color: var(--ink-3);
-    cursor: pointer;
-}
-.img-file-x:hover { background: var(--negative-soft); color: var(--negative); }
-.img-file-x svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
-
-/* Upload progress bar inside the file card */
-.img-file-progress {
-    margin-top: 6px;
-    height: 5px;
-    border-radius: 999px;
-    background: #E8E8E8;
-    overflow: hidden;
-}
-.img-file-progress > span {
-    display: block;
-    height: 100%;
-    width: 66%;
-    border-radius: 999px;
-    background: var(--ink);
-    animation: img-progress-slide 1.1s var(--ease) infinite;
-}
-@keyframes img-progress-slide {
-    0% { margin-left: -18%; }
-    100% { margin-left: 100%; }
-}
-
 .img-preview-wrap { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .img-preview {
     position: relative;

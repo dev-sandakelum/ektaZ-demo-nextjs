@@ -80,7 +80,7 @@ export function ItemEditor({ items, onChange, labels = {}, totals }) {
                                 type="number" min={0} max={100} step={0.5}
                                 value={totals.taxPct}
                                 onChange={(e) => totals.onTaxChange?.(e.target.value)}
-                                style={{ width: 56, border: '1px solid transparent', borderRadius: 8, padding: '5px 8px', background: 'var(--field)', fontFamily: 'var(--mono)', fontSize: '12.5px', color: 'var(--ink)' }}
+                                style={{ width: 56, border: '1px solid var(--line)', borderRadius: 6, padding: '3px 6px', fontFamily: 'var(--mono)', fontSize: '12.5px' }}
                             />%
                         </span>
                     </span>
