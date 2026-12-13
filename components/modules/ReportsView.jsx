@@ -4,6 +4,7 @@
 // generated from live store data, preview modal + CSV export.
 
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Toast } from '@/lib/toast';
 import { exportCSV } from '@/lib/csv';
 import { PageHeader, Btn, KpiGrid, KpiCard, DetailList, DetailRow } from '@/components/ui/primitives';
@@ -155,7 +156,7 @@ export default function ReportsView() {
                     </DetailList>
                     <h3>Details</h3>
                     {rows.length ? (
-                        <div className="table-container"><div className="table-scroll">
+                        <ScrollCue className="table-scroll">
                             <table className="data-table">
                                 <thead><tr>{cols.map((c) => <th key={c}>{c.replace(/_/g, ' ')}</th>)}</tr></thead>
                                 <tbody>
@@ -164,7 +165,7 @@ export default function ReportsView() {
                                     ))}
                                 </tbody>
                             </table>
-                        </div></div>
+                        </ScrollCue>
                     ) : <p>No data.</p>}
                     {rows.length > 12 ? (
                         <p className="form-hint" style={{ marginTop: 8 }}>Showing 12 of {rows.length} rows — export for the full dataset.</p>

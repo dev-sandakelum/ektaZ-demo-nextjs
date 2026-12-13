@@ -682,7 +682,7 @@ export default function ServicesView() {
             ) : null}
 
             {tab === 'analytics' ? (
-                <div className="dashboard-grid" style={{ gridTemplateColumns: '1.5fr 1fr' }}>
+                <div className="dashboard-grid" style={{ '--dashboard-cols': '1.5fr 1fr'  }}>
                     <Card className="span-2" title="MRR trend" subtitle="last 7 months, annual plans normalized">
                         <BarChart
                             values={analytics.trend}

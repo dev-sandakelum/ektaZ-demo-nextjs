@@ -4,6 +4,7 @@
 // modal, run payroll, bank file export.
 
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { exportCSV } from '@/lib/csv';
@@ -105,9 +106,9 @@ export default function PayrollView() {
                 <KpiCard label="Payroll runs" value={runs.length} change={`latest: ${runs[0]?.period || '—'}`} />
             </KpiGrid>
 
-            <div className="dashboard-grid" style={{ gridTemplateColumns: '1.6fr 1fr' }}>
+            <div className="dashboard-grid" style={{ '--dashboard-cols': '1.6fr 1fr'  }}>
                 <Card title="Salary list" subtitle="annual salaries, click a row for the payslip" flush>
-                    <div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <DataTable head={[{ label: 'Employee' }, { label: 'Role' }, { label: 'Annual' }, { label: 'Monthly net' }]}>
                             {employees.map((emp) => (
                                 <tr key={emp.id} data-payslip={emp.id} style={{ cursor: 'pointer' }} onClick={() => showPayslip(emp.id)}>
@@ -120,7 +121,7 @@ export default function PayrollView() {
                                 </tr>
                             ))}
                         </DataTable>
-                    </div>
+                    </ScrollCue>
                 </Card>
 
                 <Card title="Run history">

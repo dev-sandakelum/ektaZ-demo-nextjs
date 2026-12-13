@@ -4,6 +4,7 @@
 // profile, departments, locations.
 
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { Field, collector } from '@/components/ui/Field';
@@ -133,7 +134,7 @@ export default function OrganizationView() {
                 <Btn variant="primary" icon="plus" onClick={addDepartment}>Add department</Btn>
             </PageHeader>
 
-            <div className="dashboard-grid" style={{ gridTemplateColumns: '1fr 1.6fr' }}>
+            <div className="dashboard-grid" style={{ '--dashboard-cols': '1fr 1.6fr'  }}>
                 <Card
                     title="Company profile"
                     subtitle="shown on invoices and emails"
@@ -159,7 +160,7 @@ export default function OrganizationView() {
                 </Card>
 
                 <Card title="Departments" subtitle="heads, headcount, and budgets" flush>
-                    <div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <DataTable head={[
                             { label: 'Department' }, { label: 'Head' }, { label: 'People' },
                             { label: 'Annual budget' }, { label: 'Budget / person' }, { label: '' },
@@ -180,7 +181,7 @@ export default function OrganizationView() {
                                 </tr>
                             ))}
                         </DataTable>
-                    </div>
+                    </ScrollCue>
                 </Card>
 
                 <Card className="span-2" title="Locations">

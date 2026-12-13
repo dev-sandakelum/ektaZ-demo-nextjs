@@ -12,7 +12,7 @@
     --inv-blue-bright: #2563EB; /* row-number badges, small accents */
     --inv-band: #E8F0FB;        /* light-blue row banding */
     --inv-ink: #1F2937;
-    --inv-ink-soft: #6B7280;
+    --inv-ink-soft: #656C79;     /* 4.6:1 on the row band (--inv-band) */
     --inv-ink-faint: #9CA3AF;
     --inv-paper: #ffffff;
     --inv-line: #1B3C8C;
@@ -81,7 +81,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -125,7 +125,7 @@
 .inv-meta-label {
     color: var(--inv-ink);
     font-weight: 700;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.06em;
     padding-top: 4px;
     white-space: nowrap;
@@ -140,7 +140,7 @@
 }
 .inv-table thead th {
     padding: 10px 12px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -167,7 +167,7 @@
     border-radius: 50%;
     background: var(--inv-blue-bright);
     color: #fff;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
 }
 /* light-blue rounded banding on odd rows (reference pill rows) */
@@ -267,7 +267,7 @@
     background: var(--inv-blue);
     color: rgba(255, 255, 255, 0.85);
     text-align: center;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.1em;
     padding: 12px 0;
     font-weight: 500;

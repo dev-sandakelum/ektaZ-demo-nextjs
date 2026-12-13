@@ -94,7 +94,8 @@ export function AdminShell({ children }) {
                 <SidebarEffects collapsed={collapsed} mobileOpen={mobileOpen} onToggle={toggleSidebar} onMobileClose={() => setMobileOpen(false)} />
 
                 <main className="main-content">
-                    <div className="content-area" id="contentArea" ref={contentRef}>
+                    <div className="content-area" id="contentArea" ref={contentRef} tabIndex={-1}>
+                        <a className="skip-link" href="#contentArea">Skip to content</a>
                         {children}
                     </div>
 
@@ -102,7 +103,9 @@ export function AdminShell({ children }) {
                         <button
                             className="floating-btn"
                             id="mobileMenuBtn"
-                            aria-label="Open menu"
+                            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                            aria-expanded={mobileOpen}
+                            aria-controls="sidebar"
                             title="Menu"
                             onClick={(e) => { e.stopPropagation(); setMobileOpen((v) => !v); }}
                         >
@@ -141,9 +144,19 @@ function SidebarEffects({ collapsed, mobileOpen, onToggle, onMobileClose }) {
             }
         };
         document.addEventListener('click', onDoc);
+        // Escape closes the open mobile menu
+        const onEsc = (e) => { if (e.key === 'Escape') onMobileClose(); };
+        document.addEventListener('keydown', onEsc);
+        // the closed mobile sidebar must not keep focus: inert while hidden
+        const mobile = window.matchMedia('(max-width: 768px)');
+        const syncInert = () => { sidebar.inert = mobile.matches && !mobileOpen; };
+        syncInert();
+        mobile.addEventListener('change', syncInert);
         return () => {
             btn?.removeEventListener('click', onToggle);
             document.removeEventListener('click', onDoc);
+            document.removeEventListener('keydown', onEsc);
+            mobile.removeEventListener('change', syncInert);
         };
     }, [collapsed, mobileOpen, onToggle, onMobileClose]);
     return null;

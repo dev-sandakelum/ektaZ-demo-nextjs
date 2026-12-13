@@ -4,6 +4,7 @@
 // journal, balanced double-entry posting, trial balance modal, exports.
 
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { exportCSV } from '@/lib/csv';
@@ -139,13 +140,13 @@ export default function AccountingView() {
                 <KpiCard label="Journal balance" value={Math.abs(debits - credits) < 0.01 ? 'Balanced' : 'Off'} change={`$${debits.toLocaleString('en-US')} Dr = $${credits.toLocaleString('en-US')} Cr`} />
             </KpiGrid>
 
-            <div className="dashboard-grid" style={{ gridTemplateColumns: '1fr 1.4fr' }}>
+            <div className="dashboard-grid" style={{ '--dashboard-cols': '1fr 1.4fr'  }}>
                 <Card
                     title="Chart of accounts"
                     actions={<Btn size="sm" onClick={openAccountForm}>Add account</Btn>}
                     flush
                 >
-                    <div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <DataTable head={[{ label: 'Account' }, { label: 'Type' }, { label: 'Balance', style: { textAlign: 'right' } }]}>
                             {accounts.map((a) => (
                                 <tr key={a.id}>
@@ -158,7 +159,7 @@ export default function AccountingView() {
                                 </tr>
                             ))}
                         </DataTable>
-                    </div>
+                    </ScrollCue>
                 </Card>
 
                 <Card
@@ -167,7 +168,7 @@ export default function AccountingView() {
                     actions={<Btn size="sm" onClick={() => { exportCSV(journal, 'ektazept-journal.csv'); Toast.success('Journal exported'); }}>Export</Btn>}
                     flush
                 >
-                    <div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <DataTable head={[
                             { label: 'Date' }, { label: 'Description' }, { label: 'Account' },
                             { label: 'Debit', style: { textAlign: 'right' } }, { label: 'Credit', style: { textAlign: 'right' } },
@@ -182,7 +183,7 @@ export default function AccountingView() {
                                 </tr>
                             ))}
                         </DataTable>
-                    </div>
+                    </ScrollCue>
                 </Card>
             </div>
         </>

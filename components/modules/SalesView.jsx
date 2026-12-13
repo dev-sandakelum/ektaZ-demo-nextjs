@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { exportCSV } from '@/lib/csv';
@@ -209,9 +210,9 @@ export default function SalesView() {
                 <KpiCard label="Service MRR" value={`$${serviceMrr.toLocaleString('en-US')}`} change="recurring from deal services" dir="positive" />
             </KpiGrid>
 
-            <div className="dashboard-grid" style={{ gridTemplateColumns: '1.6fr 1fr', marginBottom: 16 }}>
+            <div className="dashboard-grid" style={{ '--dashboard-cols': '1.6fr 1fr', marginBottom: 16 }}>
                 <Card className="span-2" title="Pipeline" subtitle="Drag deals between stages">
-                    <div className="kanban-board cols-5" id="dealBoard" style={{ gridTemplateColumns: 'repeat(5,minmax(150px,1fr))' }}>
+                    <ScrollCue className="kanban-board cols-5" id="dealBoard">
                         {STAGES.map((stage) => {
                             const colDeals = deals.filter((d) => d.stage === stage);
                             const total = colDeals.reduce((s, d) => s + d.value, 0);
@@ -252,7 +253,7 @@ export default function SalesView() {
                                 </div>
                             );
                         })}
-                    </div>
+                    </ScrollCue>
                 </Card>
 
                 <Card title="Team leaderboard" subtitle="by closed revenue">

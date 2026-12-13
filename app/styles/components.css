@@ -179,7 +179,7 @@ body.modal-open { overflow: hidden; }
 .toast-action:hover { text-decoration: underline; }
 
 .toast-close {
-    width: 22px; height: 22px;
+    width: 24px; height: 24px;
     padding: 0;
     background: none;
     border: none;
@@ -223,8 +223,8 @@ body.modal-open { overflow: hidden; }
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
+    /* replaced by the shared focus-visibility block at the end of the file */
     outline: none;
-    border-color: var(--accent);
 }
 .form-field input.invalid,
 .form-field select.invalid,
@@ -587,7 +587,11 @@ body.modal-open { overflow: hidden; }
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     align-items: start;
+    min-width: 0;
 }
+/* Boards that keep several columns on a narrow screen scroll sideways inside
+   their card (like tables); the media query stacks them fully at 900px. */
+.kanban-board.cols-4, .kanban-board.cols-5 { overflow-x: auto; padding-bottom: 4px; }
 .kanban-board.cols-4 { grid-template-columns: repeat(4, 1fr); }
 .kanban-board.cols-5 { grid-template-columns: repeat(5, 1fr); }
 
@@ -956,8 +960,12 @@ body.modal-open { overflow: hidden; }
 }
 
 @media (max-width: 640px) {
-    .modal-overlay { padding: 12px; align-items: stretch; }
-    .modal-body { max-height: 60vh; }
+    /* stretch would inflate the card to the full viewport height and leave a
+       blank band under the footer; keep the card at its content height and
+       let the overlay scroll when the form is taller */
+    .modal-overlay { padding: 12px; align-items: flex-start; }
+    .modal { display: flex; flex-direction: column; max-height: calc(100vh - 24px); }
+    .modal-body { max-height: none; flex: 1; overflow-y: auto; }
     .modal-footer { flex-wrap: wrap; }
     .modal-footer .btn { flex: 1; justify-content: center; }
     .form-row { grid-template-columns: 1fr; }
@@ -1299,7 +1307,7 @@ body.modal-open { overflow: hidden; }
     background: rgba(15, 17, 26, 0.66);
     color: #fff;
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.02em;
     backdrop-filter: blur(2px);
@@ -1416,7 +1424,7 @@ body.modal-open { overflow: hidden; }
     align-items: center;
 }
 .pf-stats-caption {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1487,7 +1495,7 @@ body.modal-open { overflow: hidden; }
 .ratio-thumb-45 > span { width: 21px; height: 27px; }
 .ratio-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .ratio-txt b { font-size: 12.5px; color: var(--ink); }
-.ratio-txt small { font-size: 10.5px; color: var(--ink-3); line-height: 1.35; }
+.ratio-txt small { font-size: 11px; color: var(--ink-3); line-height: 1.35; }
 
 .img-source { display: inline-flex; gap: 6px; margin-bottom: 10px; }
 .img-source-tab {
@@ -1531,7 +1539,7 @@ body.modal-open { overflow: hidden; }
 }
 .cover-tile span {
     display: block;
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--ink-2);
     padding: 3px 4px 4px;
     text-align: center;
@@ -1600,7 +1608,7 @@ body.modal-open { overflow: hidden; }
     gap: 2px;
 }
 .ins-kpi small {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1648,7 +1656,7 @@ body.modal-open { overflow: hidden; }
 .ins-row + .ins-row { border-top: 1px solid var(--hairline); }
 .ins-head-row {
     background: var(--bg);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1685,3 +1693,17 @@ body.modal-open { overflow: hidden; }
     .img-preview, .img-preview-empty { width: 140px; }
     .share-media { height: 110px; }
 }
+
+/* Tax input in the item editor totals (was inline style on the component) */
+.item-editor-totals .tax-input { width: 56px; border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font-family: var(--mono); font-size: 12.5px; }
+
+/* ---------- Focus visibility ---------- */
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus, .select-input:focus,
+.search-box-input:focus, .item-editor-row input:focus, .item-editor-totals input:focus,
+.pf-stats-row input:focus, .img-url-input:focus, .img-file-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.btn:focus-visible, .modal-close:focus-visible, .toast-close:focus-visible, .menu-item:focus-visible,
+.filter-tab:focus-visible, .segmented button:focus-visible, .sidebar-toggle:focus-visible,
+.item-editor-add:focus-visible, .item-remove:focus-visible, .event-list-item:focus-visible,
+.week-event:focus-visible, .task-item:focus-visible, .kpi-card[role="button"]:focus-visible,
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sidebar-nav a:focus-visible { outline-offset: -2px; }

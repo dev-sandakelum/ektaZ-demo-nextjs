@@ -42,7 +42,7 @@ export function KpiCard({ label, value, change, dir, onClick, badge, style }) {
         <div
             className="kpi-card"
             onClick={onClick}
-            onKeyDown={clickable ? (e) => { if (e.key === 'Enter') { e.preventDefault(); onClick(); } } : undefined}
+            onKeyDown={clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
             role={clickable ? 'button' : undefined}
             tabIndex={clickable ? 0 : undefined}
             style={style}
@@ -74,7 +74,7 @@ export function Card({ title, subtitle, actions, flush, children, className = ''
         <div className={`dashboard-card ${className}`} style={style}>
             <div className="card-header">
                 <div>
-                    {title ? <h3 className="card-title">{title}</h3> : null}
+                    {title ? <h2 className="card-title">{title}</h2> : null}
                     {subtitle ? <p className="card-subtitle">{subtitle}</p> : null}
                 </div>
                 {actions ? <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>{actions}</div> : null}
@@ -93,6 +93,7 @@ export function FiltersBar({ tabs, active, onTab, children }) {
                         key={t.key}
                         type="button"
                         className={`filter-tab${active === t.key ? ' active' : ''}`}
+                        aria-pressed={active === t.key}
                         onClick={() => onTab?.(t.key)}
                     >
                         {t.label}
@@ -113,6 +114,7 @@ export function SearchBox({ placeholder, value, onChange, id }) {
                 id={id}
                 type="text"
                 placeholder={placeholder}
+                aria-label={placeholder || 'Search'}
                 className="search-box-input"
                 value={value ?? ''}
                 onChange={onChange ? (e) => onChange(e.target.value) : undefined}
@@ -143,6 +145,7 @@ export function Segmented({ options, value, onChange, id }) {
                     key={o.value}
                     type="button"
                     className={value === o.value ? 'active' : ''}
+                    aria-pressed={value === o.value}
                     onClick={() => onChange?.(o.value)}
                 >
                     {o.label}
@@ -165,7 +168,7 @@ export function EmptyState({ title = 'Nothing here', text, children }) {
 export function TableContainer({ children, id }) {
     return (
         <div className="table-container" id={id}>
-            <div className="table-scroll">{children}</div>
+            <ScrollCue className="table-scroll">{children}</ScrollCue>
         </div>
     );
 }
@@ -269,3 +272,4 @@ export function Accordion({ items, defaultOpen = 0 }) {
 // local React import (kept here so the primitives file is self-contained)
 import { useState as useReactState } from 'react';
 import Ic from './Ic';
+import ScrollCue from './ScrollCue';

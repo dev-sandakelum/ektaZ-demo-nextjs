@@ -418,12 +418,12 @@ export default function CrmView() {
             <TableContainer id="crmTable">
                 <DataTable
                     head={[
-                        { label: '' }, { label: 'Company' }, { label: 'Contact person' }, { label: 'Email' },
+                        { label: 'Company' }, { label: 'Contact person' }, { label: 'Email' },
                         { label: 'Value' }, { label: 'Stage' }, { label: 'Last contact' }, { label: '' },
                     ]}
                 >
                     {!visible.length ? (
-                        <tr><td colSpan={8}>
+                        <tr><td colSpan={7}>
                             <div className="empty-state">
                                 <div className="es-title">No customers match</div>
                                 <div className="es-text">Try clearing the search or filters, or add a new customer.</div>
@@ -434,9 +434,8 @@ export default function CrmView() {
                             key={c.id}
                             data-customer-id={c.id}
                             style={{ cursor: 'pointer' }}
-                            onClick={(e) => { if (!e.target.matches('input[type="checkbox"]') && !e.target.closest('.table-actions')) viewCustomer(c.id); }}
+                            onClick={(e) => { if (!e.target.closest('.table-actions')) viewCustomer(c.id); }}
                         >
-                            <td><input type="checkbox" className="checkbox" aria-label={`Select ${c.name}`} onClick={(e) => e.stopPropagation()} /></td>
                             <td><CellWithAvatar avatar={c.name.charAt(0)} primary>{c.name}</CellWithAvatar></td>
                             <td>{c.contact}</td>
                             <td>

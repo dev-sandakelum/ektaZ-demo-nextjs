@@ -5,6 +5,7 @@
 
 import { useMemo, useState } from 'react';
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { isoDate } from '@/lib/format';
@@ -103,7 +104,7 @@ export default function LeaveView() {
                 <KpiCard label="Team availability" value={`${employees.length ? Math.round(((employees.length - employees.filter((e) => e.status === 'On leave').length) / employees.length) * 100) : 0}%`} change="working today" />
             </KpiGrid>
 
-            <div className="dashboard-grid" style={{ gridTemplateColumns: '1.7fr 1fr' }}>
+            <div className="dashboard-grid" style={{ '--dashboard-cols': '1.7fr 1fr'  }}>
                 <Card
                     title="Leave requests"
                     subtitle="approve or reject pending requests"
@@ -118,7 +119,7 @@ export default function LeaveView() {
                     }
                     flush
                 >
-                    <div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <DataTable head={[
                             { label: 'Employee' }, { label: 'Type' }, { label: 'Dates' }, { label: 'Days' }, { label: 'Status' }, { label: '' },
                         ]}>
@@ -144,7 +145,7 @@ export default function LeaveView() {
                                 </tr>
                             ))}
                         </DataTable>
-                    </div>
+                    </ScrollCue>
                 </Card>
 
                 <Card title="Leave balances" subtitle="remaining days">

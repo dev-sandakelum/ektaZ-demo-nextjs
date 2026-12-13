@@ -4,6 +4,7 @@
 // breakdown, refunds, record payment, mark completed.
 
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { exportCSV } from '@/lib/csv';
@@ -114,14 +115,14 @@ export default function PaymentsView() {
                 <KpiCard label="Refunded" value={`$${payments.filter((p) => p.status === 'Refunded').reduce((s, p) => s + p.amount, 0).toLocaleString('en-US')}`} change={`${payments.filter((p) => p.status === 'Refunded').length} refunds`} />
             </KpiGrid>
 
-            <div className="dashboard-grid" style={{ gridTemplateColumns: '1.7fr 1fr' }}>
+            <div className="dashboard-grid" style={{ '--dashboard-cols': '1.7fr 1fr'  }}>
                 <Card
                     title="Payment history"
                     subtitle="click a row for details"
                     actions={<Btn size="sm" onClick={() => { exportCSV(payments, 'ektazept-payments.csv'); Toast.success('Payments exported'); }}>Export</Btn>}
                     flush
                 >
-                    <div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <DataTable head={[
                             { label: 'Payment' }, { label: 'Invoice' }, { label: 'Customer' }, { label: 'Method' },
                             { label: 'Amount' }, { label: 'Fee' }, { label: 'Status' }, { label: '' },
@@ -154,7 +155,7 @@ export default function PaymentsView() {
                                 </tr>
                             ))}
                         </DataTable>
-                    </div>
+                    </ScrollCue>
                 </Card>
 
                 <Card title="By method">

@@ -16,10 +16,10 @@
             --line: #E6E8EF;
             --hairline: rgba(27, 29, 38, 0.08);
 
-            /* Text roles */
+            /* Text roles (ink-3 keeps 4.6:1 or more on every surface, line included) */
             --ink: #1B1D26;
             --ink-2: #54586B;
-            --ink-3: #7E8298;
+            --ink-3: #63667B;
 
             /* One accent */
             --accent: #2B4ACB;
@@ -27,16 +27,16 @@
             --accent-soft: #E9EDFB;
             --accent-ink: #2B4ACB;
 
-            /* Semantic, toned to sit in the ramp */
-            --positive: #12805C;  --positive-soft: #DFF3EA;
-            --negative: #C0392B;  --negative-soft: #FBE0DC;
+            /* Semantic, toned to sit in the ramp (dark enough for 4.5:1 on their soft backgrounds) */
+            --positive: #117957;  --positive-soft: #DFF3EA;
+            --negative: #B9372A;  --negative-soft: #FBE0DC;
             --warning: #9A5B00;   --warning-soft: #FBEBCF;
             --info: #2B4ACB;      --info-soft: #E9EDFB;
 
-            /* Calendar event pastels */
+            /* Calendar event pastels (inks toned for 4.5:1 on their pastel bands) */
             --ev-blue-bg: #DCE4FA;  --ev-blue-ink: #42609E;
-            --ev-green-bg: #DFF0DC; --ev-green-ink: #4E7A44;
-            --ev-peach-bg: #FAE9D2; --ev-peach-ink: #9A6A24;
+            --ev-green-bg: #DFF0DC; --ev-green-ink: #4A7340;
+            --ev-peach-bg: #FAE9D2; --ev-peach-ink: #8C6021;
             --ev-lilac-bg: #E9E2F9; --ev-lilac-ink: #6B54B0;
 
             /* Type */
@@ -237,15 +237,13 @@
             flex-shrink: 0;
         }
 
+        /* Account card: the demo has no sign-in, so this is not a control. */
         .side-user {
             display: flex; align-items: center; gap: 10px;
             padding: 8px;
             border: 1px solid var(--line);
             border-radius: var(--radius-m);
-            cursor: pointer;
-            transition: border-color 0.15s var(--ease);
         }
-        .side-user:hover { border-color: var(--ink-3); }
         .side-avatar {
             width: 32px; height: 32px; flex-shrink: 0;
             border-radius: var(--radius-s);
@@ -339,4 +337,20 @@
             .content-area { padding: 16px; padding-top: 68px; }
             #mobileMenuBtn { display: flex; }
         }
+
+        /* Skip link — first focusable element of every admin page. Off-screen
+           until focused, then sits over the content edge. */
+        .skip-link {
+            position: fixed;
+            top: 12px; left: 12px;
+            z-index: 200;
+            padding: 8px 14px;
+            background: var(--ink);
+            color: #fff;
+            font-size: 13px; font-weight: 500;
+            border-radius: var(--radius-s);
+            transform: translateY(-180%);
+        }
+        .skip-link:focus { transform: none; outline: 2px solid var(--accent); outline-offset: 2px; }
+        .content-area:focus { outline: none; }
     

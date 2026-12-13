@@ -91,7 +91,7 @@ export default function HelpView() {
                 <Btn variant="primary" icon="chat" onClick={contactSupport}>Contact support</Btn>
             </PageHeader>
 
-            <div className="dashboard-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            <div className="dashboard-grid" style={{ '--dashboard-cols': '1fr 1fr'  }}>
                 <Card className="span-2" title="Quick start" subtitle="four guided walkthroughs of the core flows">
                     <div className="projects-grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))' }}>
                         {GUIDES.map((g) => (

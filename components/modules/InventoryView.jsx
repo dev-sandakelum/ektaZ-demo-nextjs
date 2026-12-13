@@ -5,6 +5,7 @@
 
 import { useMemo, useState } from 'react';
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { exportCSV } from '@/lib/csv';
@@ -180,14 +181,13 @@ export default function InventoryView() {
 
             <TableContainer id="productTable">
                 <DataTable head={[
-                    { label: '' }, { label: 'Product' }, { label: 'SKU' }, { label: 'Category' },
+                    { label: 'Product' }, { label: 'SKU' }, { label: 'Category' },
                     { label: 'Price' }, { label: 'Stock' }, { label: 'Reorder at' }, { label: 'Warehouse' }, { label: '' },
                 ]}>
                     {visible.map((p) => {
                         const low = p.stock <= p.reorder;
                         return (
                             <tr key={p.id} data-product-id={p.id}>
-                                <td><input type="checkbox" className="checkbox" aria-label={`Select ${p.name}`} /></td>
                                 <td><CellWithAvatar avatar={p.name.charAt(0)} primary>{p.name}</CellWithAvatar></td>
                                 <td className="mono">{p.sku}</td>
                                 <td className="table-secondary">{p.category}</td>
@@ -226,7 +226,7 @@ export default function InventoryView() {
             </TableContainer>
 
             <Card title="Recent movements" subtitle="stock in and out" flush style={{ marginTop: 16 }}>
-                <div className="table-scroll">
+                <ScrollCue className="table-scroll">
                     <DataTable head={[{ label: 'Date' }, { label: 'Product' }, { label: 'Type' }, { label: 'Qty' }, { label: 'Reference' }]}>
                         {movements.map((m) => (
                             <tr key={m.id}>
@@ -238,7 +238,7 @@ export default function InventoryView() {
                             </tr>
                         ))}
                     </DataTable>
-                </div>
+                </ScrollCue>
             </Card>
         </>
     );

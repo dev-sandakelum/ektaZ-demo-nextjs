@@ -179,6 +179,8 @@ export default function InvoicesView() {
                     <div className="invoice-doc" data-status={inv.status}>
                         <header className="inv-head">
                             <div className="inv-brand">
+                                {/* fixed-size logo inside the printable invoice document */}
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img className="inv-logo" src="/images/favicon.png" alt={`${companyProfile.name} logo`} />
                                 <div className="inv-brand-text">
                                     <div className="inv-brand-name">{companyProfile.name}</div>
@@ -300,7 +302,7 @@ export default function InvoicesView() {
                     <Field name="subject" label="Subject" required {...form.bind('subject')} />
                     <Field name="body" label="Message" type="textarea" rows={5} {...form.bind('body')} />
                     <label className="form-field form-check">
-                        <input type="checkbox" defaultChecked onChange={(e) => (form.values.attach = e.target.checked)} />
+                        <input type="checkbox" defaultChecked aria-label="Attach invoice (PDF)" onChange={(e) => (form.values.attach = e.target.checked)} />
                         <span>Attach invoice (PDF)</span>
                     </label>
                 </>
@@ -396,13 +398,12 @@ export default function InvoicesView() {
             <TableContainer id="invoiceTable">
                 <DataTable
                     head={[
-                        { label: '' },
                         { label: 'Invoice' }, { label: 'Customer' }, { label: 'Issued' }, { label: 'Due' },
                         { label: 'Amount' }, { label: 'Status' }, { label: '' },
                     ]}
                 >
                     {!visible.length ? (
-                        <tr><td colSpan={8}>
+                        <tr><td colSpan={7}>
                             <div className="empty-state">
                                 <div className="es-title">No invoices match</div>
                                 <div className="es-text">Try clearing the search or filters, or create a new invoice.</div>
@@ -410,7 +411,6 @@ export default function InvoicesView() {
                         </td></tr>
                     ) : visible.map((invoice) => (
                         <tr key={invoice.id} data-invoice-id={invoice.id}>
-                            <td><input type="checkbox" className="checkbox" data-select-id={invoice.id} aria-label={`Select ${invoice.id}`} /></td>
                             <td className="mono table-primary">
                                 {invoice.id}
                                 {invoice.quoteId ? <div style={{ fontSize: 11, color: 'var(--ink-3)' }}>from {invoice.quoteId}</div> : null}

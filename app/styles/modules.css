@@ -117,14 +117,16 @@
 /* ---------- Dashboard grid ---------- */
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr;
+    /* ratios come from --dashboard-cols so the one-column media queries can
+       override them (an inline style would win over the media query) */
+    grid-template-columns: var(--dashboard-cols, 2fr 1fr);
     gap: 16px;
     align-items: start;
 }
 
 /* Second row: lists settle to their own height, no dead space */
 .dashboard-card { align-self: start; }
-.dashboard-card.span-2 { grid-column: span 2; }
+.dashboard-card.span-2 { grid-column: 1 / -1; }
 
 .dashboard-card {
     background: var(--surface);
@@ -179,8 +181,11 @@
 .chart-placeholder { width: 100%; }
 .chart-placeholder svg { display: block; width: 100%; height: auto; }
 
-/* Mini table inside a card: drops the min-width of the full table */
+/* Mini table inside a card: drops the min-width of the full table and uses
+   tighter cells so the widget fits its card on desktop */
 .card-content .data-table { min-width: 0; }
+.card-content .data-table thead th,
+.card-content .data-table tbody td { padding-left: 10px; padding-right: 10px; }
 
 /* ---------- Activity list ---------- */
 .activity-list {
@@ -297,6 +302,14 @@
     opacity: 0.55;
 }
 .product-item:first-child .product-bar-fill { opacity: 1; }
+
+/* ---------- Route error panel (app/admin/[module]/error.js) ---------- */
+.admin-error { max-width: 520px; margin: 40px auto; padding: 32px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); text-align: center; }
+.admin-error-icon { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; background: var(--negative-soft); color: var(--negative); display: grid; place-items: center; }
+.admin-error h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; color: var(--ink); }
+.admin-error p { margin: 0 0 20px; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+.admin-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.admin-error-confirm { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1280px) {

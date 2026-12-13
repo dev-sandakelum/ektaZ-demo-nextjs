@@ -5,6 +5,7 @@
 
 import { useMemo, useState } from 'react';
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { isoDate } from '@/lib/format';
@@ -112,7 +113,7 @@ export default function PurchasingView() {
                 <KpiCard label="Received (all time)" value={pos.filter((p) => p.status === 'Received').length} change="completed orders" />
             </KpiGrid>
 
-            <div className="dashboard-grid" style={{ gridTemplateColumns: '1.7fr 1fr' }}>
+            <div className="dashboard-grid" style={{ '--dashboard-cols': '1.7fr 1fr'  }}>
                 <Card
                     title="Purchase orders"
                     subtitle="approve, receive, or cancel"
@@ -130,7 +131,7 @@ export default function PurchasingView() {
                     }
                     flush
                 >
-                    <div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <DataTable head={[
                             { label: 'PO' }, { label: 'Supplier' }, { label: 'Items' }, { label: 'Amount' },
                             { label: 'Status' }, { label: 'Expected' }, { label: '' },
@@ -158,7 +159,7 @@ export default function PurchasingView() {
                                 </tr>
                             ))}
                         </DataTable>
-                    </div>
+                    </ScrollCue>
                 </Card>
 
                 <Card

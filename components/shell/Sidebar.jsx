@@ -9,10 +9,17 @@ import { usePathname } from 'next/navigation';
 import { NAV_SECTIONS, MODULES } from '@/lib/modules';
 import Ic from '@/components/ui/Ic';
 import { NAV_ICONS } from './navIcons';
+import { useCollection } from '@/lib/store';
 
 export function Sidebar({ onOpenPalette }) {
     const pathname = usePathname();
     const active = MODULES[pathname?.split('/')[2]] ? pathname.split('/')[2] : 'dashboard';
+    // Orders badge: live count of orders not yet completed (falls back to the
+    // static value until the store hydrates).
+    const orders = useCollection('orders');
+    const ordersBadge = MODULES.orders.badge;
+    const liveOrdersBadge = orders.length ? String(orders.filter((o) => o.status && o.status !== 'Completed').length) : null;
+    const badge = (id) => (id === 'orders' ? (liveOrdersBadge ?? String(ordersBadge)) : (MODULES[id].badge ? String(MODULES[id].badge) : null));
 
     return (
         <aside className="sidebar" id="sidebar">
@@ -47,7 +54,7 @@ export function Sidebar({ onOpenPalette }) {
                                     <NavIcon name={NAV_ICONS[id]} />
                                 </span>
                                 <span className="nav-label">{MODULES[id].label}</span>
-                                {MODULES[id].badge ? <span className="nav-badge">{MODULES[id].badge}</span> : null}
+                                {badge(id) ? <span className="nav-badge">{badge(id)}</span> : null}
                             </Link>
                         ))}
                     </div>

@@ -173,6 +173,12 @@
 }
 .task-item:hover { color: var(--ink); }
 
+/* Delete button stays hidden until the row is hovered/focused; touch devices
+   (no hover) always show it. */
+.task-del { opacity: 0; transition: opacity 0.15s var(--ease); }
+.task-item:hover .task-del, .task-item:focus-within .task-del { opacity: 1; }
+@media (hover: none) { .task-del { opacity: 1; } }
+
 .task-check {
     width: 16px; height: 16px;
     border: 1.5px solid var(--line);
@@ -311,7 +317,7 @@
 }
 .week-event .ev-time {
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 11px;
     opacity: 0.75;
     display: block;
 }

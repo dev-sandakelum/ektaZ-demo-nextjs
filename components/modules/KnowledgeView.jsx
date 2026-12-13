@@ -5,6 +5,7 @@
 
 import { useMemo, useState } from 'react';
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { isoDate } from '@/lib/format';
@@ -119,9 +120,9 @@ export default function KnowledgeView() {
                 <SearchBox placeholder="Search articles" value={query} onChange={setQuery} />
             </FiltersBar>
 
-            <div className="dashboard-grid" style={{ gridTemplateColumns: '1.6fr 1fr' }}>
+            <div className="dashboard-grid" style={{ '--dashboard-cols': '1.6fr 1fr'  }}>
                 <Card title="Articles" subtitle="sorted by views" flush>
-                    <div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <DataTable head={[
                             { label: 'Title' }, { label: 'Category' }, { label: 'Views' }, { label: 'Helpful' },
                             { label: 'Updated' }, { label: 'Status' }, { label: '' },
@@ -142,7 +143,7 @@ export default function KnowledgeView() {
                                 </tr>
                             ))}
                         </DataTable>
-                    </div>
+                    </ScrollCue>
                 </Card>
 
                 <Card title="Views by category">

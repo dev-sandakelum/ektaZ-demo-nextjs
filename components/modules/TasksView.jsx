@@ -190,7 +190,7 @@ export default function TasksView() {
                                             <span className="mono" style={{ fontSize: '11.5px', color: 'var(--ink-3)' }}>{task.due}</span>
                                         </div>
                                         <div className="kanban-card-foot">
-                                            <span className="team-avatar-sm" style={{ width: 20, height: 20, fontSize: 9 }}>{task.assignee}</span>
+                                            <span className="team-avatar-sm" style={{ width: 22, height: 22, fontSize: 11 }}>{task.assignee}</span>
                                             <span style={{ marginLeft: 'auto', color: 'var(--ink-3)' }}>assigned</span>
                                         </div>
                                     </div>

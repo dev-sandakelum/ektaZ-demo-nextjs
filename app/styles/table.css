@@ -9,7 +9,20 @@
     overflow: hidden;
 }
 
+/* Scroll affordance: the horizontal scroller gets a shadow cue on the edge
+   that still has off-screen content (set by components/ui/ScrollCue.jsx). */
 .table-scroll { overflow-x: auto; }
+.scroll-cue { position: relative; }
+.scroll-cue-edge {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 26px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s var(--ease);
+}
+.scroll-cue-edge.left { left: 0; background: linear-gradient(to right, rgba(27,29,38,0.10), rgba(27,29,38,0)); }
+.scroll-cue-edge.right { right: 0; background: linear-gradient(to left, rgba(27,29,38,0.10), rgba(27,29,38,0)); }
 
 .data-table {
     width: 100%;
@@ -51,8 +64,13 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* ids, dates and amounts are single values: never break them across lines
+   (a narrow table scrolls sideways inside its card). Tables in modals keep
+   wrapping, see the .modal rule at the end of this file. */
+.data-table tbody td.mono { white-space: nowrap; }
+
 .checkbox {
-    width: 15px; height: 15px;
+    width: 16px; height: 16px;
     border: 1.5px solid var(--line);
     border-radius: 4px;
     cursor: pointer;

@@ -42,12 +42,20 @@ export function CommandPalette({ open, onClose }) {
         }
     }
 
-    // DOM side effects only: lock scroll and focus the input while open
+    // DOM side effects only: lock scroll, focus the input, keep focus inside
     useEffect(() => {
         if (!open) return;
         document.body.style.overflow = 'hidden';
+        const app = document.querySelector('.app-container');
+        const opener = document.activeElement;
+        if (app) app.inert = true; // the page behind the palette is not focusable
         const t = setTimeout(() => inputRef.current?.focus(), 30);
-        return () => { clearTimeout(t); document.body.style.overflow = ''; };
+        return () => {
+            clearTimeout(t);
+            document.body.style.overflow = '';
+            if (app) app.inert = false;
+            if (opener instanceof HTMLElement) opener.focus();
+        };
     }, [open]);
 
     const entries = useMemo(() => {
@@ -136,7 +144,7 @@ export function CommandPalette({ open, onClose }) {
     return (
         <div className="command-palette" data-open="true" role="dialog" aria-modal="true" aria-label="Command palette"
             onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-            <div className="cp-dialog" role="dialog" aria-label="Search modules">
+            <div className="cp-dialog">
                 <div className="cp-input-row">
                     <Ic name="search" width={18} height={18} />
                     <input

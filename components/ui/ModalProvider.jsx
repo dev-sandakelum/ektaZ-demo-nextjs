@@ -11,7 +11,7 @@
 // and ESC closes the top modal first. Parents stay mounted but dimmed
 // (.modal-overlay.under) until the stack unwinds.
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
 import Ic from './Ic';
 
 const ModalContext = createContext(null);
@@ -157,12 +157,14 @@ function ModalDialog({ spec, level, top, onClose, onCloseAll }) {
         onClose();
     };
 
+    const formId = `modal-form-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`;
+
     const footer = (() => {
         if (spec.type === 'form') {
             return (
                 <>
                     <button type="button" className="btn btn-secondary" onClick={onClose}>{spec.cancelLabel}</button>
-                    <button type="submit" form="modal-form" className="btn btn-primary">{spec.submitLabel}</button>
+                    <button type="submit" form={formId} className="btn btn-primary">{spec.submitLabel}</button>
                 </>
             );
         }
@@ -226,7 +228,7 @@ function ModalDialog({ spec, level, top, onClose, onCloseAll }) {
                     ) : spec.type === 'detail' ? (
                         <div className="modal-detail">{spec.content}</div>
                     ) : (
-                        <form id="modal-form" noValidate onSubmit={submit}>{spec.children}</form>
+                        <form id={formId} noValidate onSubmit={submit}>{spec.children}</form>
                     )}
                 </div>
                 <footer className="modal-footer">{footer}</footer>

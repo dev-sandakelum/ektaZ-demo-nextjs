@@ -528,8 +528,9 @@ export default function MarketingView() {
                                             const pf = platformByName(name);
                                             if (!pf) return null;
                                             return (
-                                                <span key={name} className="platform-chip" style={{ color: pf.color, background: `${pf.color}14` }}>
-                                                    <Ic name={pf.icon} width={13} height={13} />
+                                                // brand colour on the icon only; text stays ink-2 for AA contrast
+                                                <span key={name} className="platform-chip" style={{ background: `${pf.color}14` }}>
+                                                    <Ic name={pf.icon} width={13} height={13} style={{ color: pf.color }} />
                                                     {name}
                                                 </span>
                                             );

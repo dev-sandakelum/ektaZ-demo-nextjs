@@ -5,6 +5,7 @@
 
 import { useMemo, useState } from 'react';
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { Store } from '@/lib/store';
 import { Toast } from '@/lib/toast';
 import { exportCSV } from '@/lib/csv';
@@ -125,7 +126,7 @@ export default function OrdersView() {
                         <DetailItem label="Placed"><span className="mono">{order.date} · {order.time}</span></DetailItem>
                     </DetailGrid>
                     <h3>Items</h3>
-                    <div className="table-container"><div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <table className="data-table">
                             <thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
                             <tbody>
@@ -139,7 +140,7 @@ export default function OrdersView() {
                                 ))}
                             </tbody>
                         </table>
-                    </div></div>
+                    </ScrollCue>
                     <h3>Summary</h3>
                     <DetailList>
                         <DetailRow label="Subtotal"><span className="mono">${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span></DetailRow>
@@ -314,7 +315,7 @@ export default function OrdersView() {
             {/* select-all control lives visually with the grid header when needed */}
             {visible.length ? (
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 12, fontSize: 13, color: 'var(--ink-2)', cursor: 'pointer' }}>
-                    <input type="checkbox" className="checkbox" checked={allVisibleSelected} onChange={toggleAll} />
+                    <input type="checkbox" className="checkbox" aria-label="Select all orders" checked={allVisibleSelected} onChange={toggleAll} />
                     {allVisibleSelected ? 'Deselect all' : 'Select all visible orders'}
                 </label>
             ) : null}

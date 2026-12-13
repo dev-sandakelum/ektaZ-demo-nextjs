@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCollection, useModal } from '@/components/modules/hooks';
+import ScrollCue from '@/components/ui/ScrollCue';
 import { exportCSV } from '@/lib/csv';
 import { Toast } from '@/lib/toast';
 import { LineChart } from '@/components/charts/Charts';
@@ -205,7 +206,7 @@ export default function DashboardView() {
                     }
                     flush
                 >
-                    <div className="table-scroll">
+                    <ScrollCue className="table-scroll">
                         <DataTable head={[{ label: 'Order' }, { label: 'Customer' }, { label: 'Total' }, { label: 'Status' }]}>
                             {orders.filter((o) => o.status !== 'Completed').slice(0, 4).map((o) => (
                                 <tr key={o.id} style={{ cursor: 'pointer' }} onClick={() => router.push('/admin/orders')}>
@@ -216,7 +217,7 @@ export default function DashboardView() {
                                 </tr>
                             ))}
                         </DataTable>
-                    </div>
+                    </ScrollCue>
                 </Card>
             </div>
         </>

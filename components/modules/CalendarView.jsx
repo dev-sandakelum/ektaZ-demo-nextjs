@@ -46,6 +46,23 @@ function fmtDuration(hours) {
     return m ? `${h}h ${m}m` : `${h}h`;
 }
 
+/* Concurrent events share the day column: each event in a cluster gets its
+   own side-by-side slot instead of painting over the others. */
+function overlapSlots(dayEvents) {
+    const byStart = [...dayEvents].sort((a, b) => a.start - b.start || a.end - b.end);
+    return byStart.map((e) => {
+        const group = [e];
+        for (let grew = true; grew;) {
+            grew = false;
+            for (const o of byStart) {
+                if (group.includes(o)) continue;
+                if (group.some((g) => o.start < g.end && g.start < o.end)) { group.push(o); grew = true; }
+            }
+        }
+        return { e, col: group.indexOf(e), cols: group.length };
+    });
+}
+
 export default function CalendarView() {
     const modal = useModal();
     const events = useCollection('events');
@@ -238,13 +255,13 @@ export default function CalendarView() {
                 <div className="calendar-header">
                     <div className="calendar-nav">
                         <span className="calendar-title">{title}</span>
-                        <Btn size="sm" ariaLabel="Previous" onClick={() => nav(-1)}><Ic name="chevronLeft" width={16} height={16} /></Btn>
+                        <Btn size="sm" ariaLabel="Previous period" onClick={() => nav(-1)}><Ic name="chevronLeft" width={16} height={16} /></Btn>
                         <Btn size="sm" onClick={goToday}>Today</Btn>
-                        <Btn size="sm" ariaLabel="Next" onClick={() => nav(1)}><Ic name="chevronRight" width={16} height={16} /></Btn>
+                        <Btn size="sm" ariaLabel="Next period" onClick={() => nav(1)}><Ic name="chevronRight" width={16} height={16} /></Btn>
                     </div>
                     <div className="calendar-views" id="calViews">
-                        <button type="button" className={`filter-tab${view === 'week' ? ' active' : ''}`} onClick={() => setView('week')}>Week</button>
-                        <button type="button" className={`filter-tab${view === 'month' ? ' active' : ''}`} onClick={() => setView('month')}>Month</button>
+                        <button type="button" aria-pressed={view === 'week'} className={`filter-tab${view === 'week' ? ' active' : ''}`} onClick={() => setView('week')}>Week</button>
+                        <button type="button" aria-pressed={view === 'month'} className={`filter-tab${view === 'month' ? ' active' : ''}`} onClick={() => setView('month')}>Month</button>
                     </div>
                 </div>
 
@@ -259,7 +276,7 @@ export default function CalendarView() {
                                     {!weekEvents.length ? (
                                         <EmptyState title="No events this week" />
                                     ) : weekEvents.slice(0, 8).map((ev) => (
-                                        <div className="event-list-item" key={ev.id} role="button" tabIndex={0} onClick={() => viewEvent(ev.id)} onKeyDown={(e) => { if (e.key === 'Enter') viewEvent(ev.id); }}>
+                                        <div className="event-list-item" key={ev.id} role="button" tabIndex={0} onClick={() => viewEvent(ev.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viewEvent(ev.id); } }}>
                                             <div className="event-time">{fmtHour(ev.start).replace(' ', '')}</div>
                                             <div className="event-details">
                                                 <div className="event-title">{ev.title}</div>
@@ -302,12 +319,12 @@ export default function CalendarView() {
                                                         <span className="task-label">{item.label}</span>
                                                         <button
                                                             type="button"
-                                                            className="icon-btn"
-                                                            title="Delete task"
-                                                            style={{ width: 20, height: 20, marginLeft: 'auto', opacity: 0 }}
+                                                            className="icon-btn task-del"
+                                                            aria-label={`Delete task ${item.label}`}
+                                                            style={{ width: 24, height: 24, marginLeft: 'auto' }}
                                                             onClick={(e) => { e.stopPropagation(); delTask(item); }}
                                                         >
-                                                            <Ic name="close" width={11} height={11} />
+                                                            <Ic name="close" width={13} height={13} />
                                                         </button>
                                                     </div>
                                                 ))}
@@ -350,20 +367,22 @@ export default function CalendarView() {
                                                         onClick={() => openEventForm(null, dateIso, h)}
                                                     />
                                                 ))}
-                                                {dayEvents.map((e) => {
+                                                {overlapSlots(dayEvents).map(({ e, col, cols }) => {
                                                     const start = Math.max(e.start, HOURS[0]);
                                                     const end = Math.min(e.end, HOURS[HOURS.length - 1] + 1);
                                                     const top = (start - HOURS[0]) * ROW_H;
                                                     const height = Math.max(28, (end - start) * ROW_H - 4);
+                                                    const slot = `(100% - 8px) / ${cols}`;
                                                     return (
                                                         <div
                                                             className={`week-event ev-${e.type}`}
                                                             key={e.id}
-                                                            style={{ top, height }}
+                                                            style={{ top, height, left: `calc(4px + ${col} * ${slot})`, width: `calc(${slot}${cols > 1 ? ' - 2px' : ''})` }}
                                                             role="button"
                                                             tabIndex={0}
+                                                            title={`${e.title}, ${fmtHour(e.start)} – ${fmtHour(e.end)}`}
                                                             onClick={(ev) => { ev.stopPropagation(); viewEvent(e.id); }}
-                                                            onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.stopPropagation(); viewEvent(e.id); } }}
+                                                            onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.stopPropagation(); ev.preventDefault(); viewEvent(e.id); } }}
                                                         >
                                                             <span className="ev-title">{e.title}</span>
                                                             <span className="ev-time">{fmtHour(e.start)} – {fmtHour(e.end)}</span>
@@ -437,7 +456,7 @@ export default function CalendarView() {
 
 function IconBtnX({ title, onClick }) {
     return (
-        <button type="button" className="icon-btn" title={title} style={{ width: 22, height: 22, marginLeft: 4 }} onClick={onClick}>
+        <button type="button" className="icon-btn" title={title} aria-label={title} style={{ width: 24, height: 24, marginLeft: 4 }} onClick={onClick}>
             <Ic name="plus" width={12} height={12} />
         </button>
     );

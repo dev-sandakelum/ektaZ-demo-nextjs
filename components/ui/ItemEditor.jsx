@@ -36,16 +36,19 @@ export function ItemEditor({ items, onChange, labels = {}, totals }) {
                         <input
                             type="text"
                             placeholder={labels.descPlaceholder || 'Description'}
+                            aria-label={`${labels.desc || 'Description'} (line ${i + 1})`}
                             value={it[descKey] ?? ''}
                             onChange={(e) => update(i, { [descKey]: e.target.value })}
                         />
                         <input
                             type="number" min={1} step={1}
+                            aria-label={`Quantity (line ${i + 1})`}
                             value={it.qty}
                             onChange={(e) => update(i, { qty: e.target.value })}
                         />
                         <input
                             type="number" min={0} step={0.01}
+                            aria-label={`Unit price (line ${i + 1})`}
                             value={it.price}
                             onChange={(e) => update(i, { price: e.target.value })}
                         />
@@ -53,7 +56,7 @@ export function ItemEditor({ items, onChange, labels = {}, totals }) {
                             {money((Number(it.qty) || 0) * (Number(it.price) || 0))}
                         </span>
                         <button
-                            type="button" className="item-remove" aria-label="Remove line"
+                            type="button" className="item-remove" aria-label={`Remove line ${i + 1}`}
                             onClick={() => onChange(items.filter((_, j) => j !== i))}
                         >
                             <Ic name="close" width={14} height={14} />
@@ -78,9 +81,10 @@ export function ItemEditor({ items, onChange, labels = {}, totals }) {
                         <span className="t-value">
                             <input
                                 type="number" min={0} max={100} step={0.5}
+                                aria-label="Tax percentage"
+                                className="tax-input"
                                 value={totals.taxPct}
                                 onChange={(e) => totals.onTaxChange?.(e.target.value)}
-                                style={{ width: 56, border: '1px solid var(--line)', borderRadius: 6, padding: '3px 6px', fontFamily: 'var(--mono)', fontSize: '12.5px' }}
                             />%
                         </span>
                     </span>
