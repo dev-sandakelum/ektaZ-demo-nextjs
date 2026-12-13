@@ -26,6 +26,8 @@ export default function InvoicesView() {
     const customers = useCollection('customers');
     const subscriptions = useCollection('subscriptions');
     const companyProfile = useCollection('companyProfile');
+    const payments = useCollection('payments');
+    const locations = useCollection('locations');
     const [tab, setTab] = useState('all');
     const [query, setQuery] = useState('');
 
@@ -155,6 +157,9 @@ export default function InvoicesView() {
     };
 
     /* ---------- document preview ---------- */
+    // Matches the corporate-blue reference design: notched header band with
+    // the real org logo, org identity block, INVOICE TO + meta, badge/banding
+    // table, payment block from real payment records, totals pill, signature.
     const viewInvoice = (id) => {
         const inv = invoices.find((i) => i.id === id);
         if (!inv) return;
@@ -163,6 +168,8 @@ export default function InvoicesView() {
         const total = (inv.items || []).length ? subtotal + tax : Number(inv.amount);
         const customer = customers.find((c) => c.name === inv.customer);
         const cur = currencySymbol(companyProfile.currency);
+        const pay = payments.find((p) => p.invoice === inv.id);
+        const hq = locations.find((l) => l.isPrimary) || locations[0];
 
         modal.detail({
             title: `Invoice ${inv.id}`,
@@ -171,65 +178,82 @@ export default function InvoicesView() {
                 <div className="print-area">
                     <div className="invoice-doc" data-status={inv.status}>
                         <header className="inv-head">
-                            <div className="inv-head-left">
-                                <div className="inv-title">INVOICE</div>
-                                <div className="inv-meta">
-                                    <div className="inv-meta-row"><span className="inv-meta-label">No.</span><span className="inv-meta-value mono">{inv.id}</span></div>
-                                    <div className="inv-meta-row"><span className="inv-meta-label">Issued</span><span className="inv-meta-value mono">{fmtDate(inv.date)}, {new Date(inv.date + 'T00:00:00').getFullYear()}</span></div>
-                                    <div className="inv-meta-row"><span className="inv-meta-label">Due</span><span className="inv-meta-value mono">{fmtDate(inv.dueDate)}, {new Date(inv.dueDate + 'T00:00:00').getFullYear()}</span></div>
-                                </div>
-                                <div className="inv-status"><span className="inv-status-dot" />{inv.status}</div>
-                            </div>
-                            <div className="inv-head-right">
-                                <div className="inv-from-name">{companyProfile.name}</div>
-                                <div className="inv-from-lines">
-                                    {companyProfile.domain}<br />
-                                    {companyProfile.billingEmail}
+                            <div className="inv-brand">
+                                <img className="inv-logo" src="/images/favicon.png" alt={`${companyProfile.name} logo`} />
+                                <div className="inv-brand-text">
+                                    <div className="inv-brand-name">{companyProfile.name}</div>
+                                    <div className="inv-brand-tag">{(companyProfile.tagline || '').toUpperCase()}</div>
                                 </div>
                             </div>
+                            <div className="inv-head-title">INVOICE</div>
+                            <div className="inv-status"><span className="inv-status-dot" />{inv.status}</div>
                         </header>
 
-                        <div className="inv-bill-to">
-                            <div className="inv-bill-label">BILLED TO</div>
-                            <div className="inv-bill-name">{inv.customer}</div>
-                            {customer?.contact ? <div className="inv-bill-lines">{customer.contact}</div> : null}
-                            {customer?.address ? <div className="inv-bill-lines">{customer.address}</div> : null}
-                            {customer?.phone ? <div className="inv-bill-lines mono">{customer.phone}</div> : null}
-                            {customer?.email ? <div className="inv-bill-lines mono">{customer.email}</div> : null}
+                        <div className="inv-meta-grid">
+                            <div className="inv-bill">
+                                <div className="inv-bill-label">INVOICE TO:</div>
+                                <div className="inv-bill-name">{inv.customer}</div>
+                                {customer?.contact ? <div className="inv-bill-lines">{customer.contact}</div> : null}
+                                {customer?.address ? <div className="inv-bill-lines">{customer.address}</div> : null}
+                                {customer?.phone ? <div className="inv-bill-lines mono">{customer.phone}</div> : null}
+                                {customer?.email ? <div className="inv-bill-lines mono">{customer.email}</div> : null}
+                            </div>
+                            <div className="inv-meta">
+                                <div className="inv-meta-row"><span className="inv-meta-label">Invoice No.</span><span className="inv-meta-value mono">{inv.id}</span></div>
+                                <div className="inv-meta-row"><span className="inv-meta-label">Invoice Date</span><span className="inv-meta-value mono">{fmtDate(inv.date)}, {new Date(inv.date + 'T00:00:00').getFullYear()}</span></div>
+                                <div className="inv-meta-row"><span className="inv-meta-label">Due Date</span><span className="inv-meta-value mono">{fmtDate(inv.dueDate)}, {new Date(inv.dueDate + 'T00:00:00').getFullYear()}</span></div>
+                            </div>
                         </div>
 
                         <table className="inv-table">
                             <thead>
                                 <tr>
-                                    <th className="inv-col-desc">Description</th>
-                                    <th className="inv-col-qty">Qty</th>
-                                    <th className="inv-col-price">Unit price</th>
-                                    <th className="inv-col-amt">Amount</th>
+                                    <th className="inv-col-no">NO.</th>
+                                    <th className="inv-col-desc">PRODUCT DESCRIPTION</th>
+                                    <th className="inv-col-price">PRICE</th>
+                                    <th className="inv-col-qty">QUANTITY</th>
+                                    <th className="inv-col-amt">TOTAL</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {(inv.items || []).map((it, i) => (
                                     <tr key={i}>
+                                        <td className="inv-col-no"><span className="inv-no-badge">{String(i + 1).padStart(2, '0')}</span></td>
                                         <td className="inv-col-desc">{it.description}</td>
-                                        <td className="inv-col-qty mono">{it.qty}</td>
                                         <td className="inv-col-price mono">{fmtMoney(it.price, cur)}</td>
+                                        <td className="inv-col-qty mono">{it.qty}</td>
                                         <td className="inv-col-amt mono">{fmtMoney(it.qty * it.price, cur)}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
 
-                        <div className="inv-totals">
-                            <div className="inv-totals-inner">
-                                <div className="inv-totals-row"><span>Subtotal</span><span className="mono">{fmtMoney(subtotal, cur)}</span></div>
-                                <div className="inv-totals-row"><span>Tax ({inv.taxPct || 0}%)</span><span className="mono">{fmtMoney(tax, cur)}</span></div>
-                                <div className="inv-totals-row inv-totals-final"><span>TOTAL</span><span className="mono">{fmtMoney(total, cur)}</span></div>
+                        <div className="inv-summary">
+                            <div className="inv-pay">
+                                <div className="inv-sec-label">PAYMENT METHOD</div>
+                                {pay ? (
+                                    <dl className="inv-pay-rows">
+                                        <div><dt>Method</dt><dd>{pay.method}</dd></div>
+                                        <div><dt>Amount</dt><dd className="mono">{fmtMoney(pay.amount, cur)}</dd></div>
+                                        <div><dt>Date</dt><dd className="mono">{pay.date}</dd></div>
+                                        <div><dt>Status</dt><dd>{pay.status}</dd></div>
+                                    </dl>
+                                ) : (
+                                    <p className="inv-pay-hint">Payment instructions accompany this invoice.</p>
+                                )}
+                            </div>
+                            <div className="inv-totals">
+                                <div className="inv-totals-inner">
+                                    <div className="inv-totals-row"><span>Subtotal</span><span className="mono">{fmtMoney(subtotal, cur)}</span></div>
+                                    <div className="inv-totals-row"><span>Tax ({inv.taxPct || 0}%)</span><span className="mono">{fmtMoney(tax, cur)}</span></div>
+                                    <div className="inv-totals-pill inv-totals-final"><span>Total:</span><span className="mono">{fmtMoney(total, cur)}</span></div>
+                                </div>
                             </div>
                         </div>
 
                         {inv.notes ? (
                             <div className="inv-notes">
-                                <div className="inv-notes-label">NOTES</div>
+                                <div className="inv-notes-label">TERMS &amp; CONDITIONS</div>
                                 <p>{inv.notes}</p>
                             </div>
                         ) : null}
@@ -240,10 +264,12 @@ export default function InvoicesView() {
                                 <div className="inv-sign-rule" />
                                 <div className="inv-sign-caption">Authorized signature</div>
                             </div>
-                            <div className="inv-thanks">Thank you for your business.</div>
+                            <div className="inv-thanks">Thank You For Your Business</div>
                         </footer>
 
-                        <div className="inv-stripe"><span>EKTAZEPT · {(companyProfile.tagline || '').toUpperCase()}</span></div>
+                        <div className="inv-stripe">
+                            <span>{(companyProfile.name || '').toUpperCase()} · {hq ? `${hq.address} · ` : ''}{companyProfile.billingEmail}</span>
+                        </div>
                     </div>
                 </div>
             ),

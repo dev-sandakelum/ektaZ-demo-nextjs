@@ -1,172 +1,248 @@
 /* ============================================================
    Ektazept ERP — Invoice document (screen preview + print/PDF)
-   Editorial style: paper background, letterspaced title,
-   thick framing rules, right-aligned totals, script signature.
+   Corporate-blue reference design: notched header band with the
+   org logo, meta grid, badge/banding line-item table, payment
+   block, rounded total pill, script signature, footer band.
    ============================================================ */
 
 /* ---------- Screen: paper sheet inside the modal ---------- */
 .invoice-doc {
-    --inv-ink: #26251f;
-    --inv-ink-soft: #6b6862;
-    --inv-ink-faint: #9b9791;
-    --inv-paper: #fbfaf7;
-    --inv-line: #26251f;
-    --inv-hairline: #e6e3dc;
-    --inv-accent: #26251f;
+    --inv-blue: #1B3C8C;        /* corporate blue — header, footer, pill */
+    --inv-blue-deep: #16306F;   /* darker stop of the band gradient */
+    --inv-blue-bright: #2563EB; /* row-number badges, small accents */
+    --inv-band: #E8F0FB;        /* light-blue row banding */
+    --inv-ink: #1F2937;
+    --inv-ink-soft: #6B7280;
+    --inv-ink-faint: #9CA3AF;
+    --inv-paper: #ffffff;
+    --inv-line: #1B3C8C;
+    --inv-hairline: #D9D9D9;
+    --inv-accent: #1B3C8C;
     background: var(--inv-paper);
     color: var(--inv-ink);
     border: 1px solid var(--inv-hairline);
     border-radius: var(--radius-l, 10px);
-    padding: 28px 30px 0;
+    padding: 0 40px;
     font-size: 13.5px;
     line-height: 1.5;
     overflow: hidden;
 }
 
-/* Header: title left, sender block right */
+/* ---------- Header: blue band, logo + INVOICE + status ---------- */
 .inv-head {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 24px;
+    align-items: center;
+    gap: 18px;
+    padding: 30px 6px 40px;
+    margin: 0 -14px 26px;
+    background: linear-gradient(135deg, var(--inv-blue) 0%, var(--inv-blue-deep) 100%);
+    color: #fff;
+    /* reference two-step bottom edge: shallow on the left, deep on the
+       right, joined by a true 45° chamfer (44px rise over 44px run) */
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 260px 100%, 216px calc(100% - 44px), 0 calc(100% - 44px));
 }
-.inv-title {
-    font-size: 30px;
+.inv-brand { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+.inv-logo {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    background: #fff;
+    object-fit: contain;
+    padding: 6px;
+    flex: none;
+}
+.inv-brand-text { min-width: 0; }
+.inv-brand-name {
+    font-size: 19px;
     font-weight: 700;
-    letter-spacing: 0.24em;
-    line-height: 1;
-    margin: 4px 0 18px;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    color: #fff;
 }
-.inv-meta { display: grid; gap: 3px; margin-bottom: 14px; }
-.inv-meta-row { display: flex; gap: 10px; font-size: 12.5px; }
-.inv-meta-label {
-    width: 52px;
-    color: var(--inv-ink-faint);
+.inv-brand-tag {
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: rgba(255, 255, 255, 0.75);
+    margin-top: 4px;
     text-transform: uppercase;
-    font-size: 10.5px;
-    letter-spacing: 0.12em;
-    padding-top: 2px;
 }
-.inv-meta-value { color: var(--inv-ink); }
-
+.inv-head-title {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    color: #fff;
+    margin: 0 10px 0 18px;
+    align-self: flex-start;
+}
 .inv-status {
+    align-self: flex-start;
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10.5px;
+    font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--inv-ink-soft);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 999px;
+    padding: 5px 12px;
 }
-.inv-status-dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--inv-ink-soft);
-}
+.inv-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
 
-.inv-head-right { text-align: right; }
-.inv-from-name {
-    font-weight: 600;
-    font-size: 14.5px;
-    letter-spacing: 0.02em;
-    margin-bottom: 6px;
+/* ---------- Meta grid: INVOICE TO (left) + invoice numbers (right) ---------- */
+.inv-meta-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+    margin: 0 0 26px;
 }
-.inv-from-lines {
-    font-size: 12.5px;
-    color: var(--inv-ink-soft);
-    line-height: 1.65;
-}
-
-/* Billed-to block */
-.inv-bill-to { margin: 26px 0 22px; }
 .inv-bill-label {
-    font-size: 10.5px;
+    font-size: 9.5px;
+    font-weight: 700;
     letter-spacing: 0.16em;
-    color: var(--inv-ink-faint);
-    margin-bottom: 6px;
+    color: var(--inv-ink);
+    margin-bottom: 8px;
 }
 .inv-bill-name {
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 4px;
+    color: var(--inv-ink);
+    margin-bottom: 6px;
 }
-.inv-bill-lines { font-size: 12.5px; color: var(--inv-ink-soft); line-height: 1.6; }
+.inv-bill-lines { font-size: 12px; color: var(--inv-ink-soft); line-height: 1.7; }
+.inv-meta { flex: none; }
+.inv-meta-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    font-size: 12px;
+    line-height: 2;
+}
+.inv-meta-label {
+    color: var(--inv-ink);
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    padding-top: 4px;
+    white-space: nowrap;
+}
+.inv-meta-value { color: var(--inv-ink-soft); text-align: right; }
 
-/* Table — thick top rule, hairline rows, shaded amount column */
+/* ---------- Table: NO. / description / price / qty / total ---------- */
 .inv-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 13px;
-    border-top: 2.5px solid var(--inv-line);
 }
 .inv-table thead th {
     padding: 10px 12px;
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.13em;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     text-align: left;
-    color: var(--inv-ink-soft);
-    border-bottom: 1.5px solid var(--inv-line);
+    color: var(--inv-ink);
+    border-bottom: 1.5px solid var(--inv-ink);
 }
 .inv-table tbody td {
-    padding: 11px 12px;
+    padding: 13px 12px;
     border-bottom: 1px solid var(--inv-hairline);
-    vertical-align: top;
+    vertical-align: middle;
 }
-.inv-table tbody tr:last-child td { border-bottom: 2.5px solid var(--inv-line); }
-.inv-col-desc { width: 46%; }
-.inv-col-qty, .inv-col-price { text-align: right; }
-.inv-col-qty { width: 10%; }
-.inv-col-price { width: 20%; }
-.inv-col-amt { width: 24%; text-align: right; font-weight: 600; }
-.inv-col-amt, thead .inv-col-amt { background: #f1efe9; }
+.inv-col-no { width: 52px; }
+.inv-col-desc { width: 40%; }
+.inv-col-price, .inv-col-qty { text-align: right; }
+.inv-col-price { width: 17%; }
+.inv-col-qty { width: 13%; }
+.inv-col-amt { width: 20%; text-align: right; font-weight: 600; }
+.inv-no-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--inv-blue-bright);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+/* light-blue rounded banding on odd rows (reference pill rows) */
+.inv-table tbody tr:nth-child(odd) td { background: var(--inv-band); }
+.inv-table tbody tr:nth-child(odd) td:first-child { border-radius: 8px 0 0 8px; }
+.inv-table tbody tr:nth-child(odd) td:last-child { border-radius: 0 8px 8px 0; }
 
-/* Totals — right-aligned block under the table */
-.inv-totals {
+/* ---------- Summary row: payment block + totals ---------- */
+.inv-summary {
     display: flex;
-    justify-content: flex-end;
-    margin-top: 18px;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+    margin-top: 22px;
 }
-.inv-totals-inner { width: 260px; }
+.inv-pay { max-width: 46%; }
+.inv-sec-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--inv-ink);
+    margin-bottom: 10px;
+}
+.inv-pay-rows { margin: 0; }
+.inv-pay-rows > div {
+    display: flex;
+    gap: 10px;
+    font-size: 12.5px;
+    line-height: 2.1;
+}
+.inv-pay-rows dt { color: var(--inv-ink); font-weight: 700; white-space: nowrap; }
+.inv-pay-rows dd { margin: 0; color: var(--inv-ink-soft); }
+.inv-pay-hint { font-size: 12px; color: var(--inv-ink-soft); line-height: 1.6; margin: 0; }
+
+.inv-totals { display: flex; justify-content: flex-end; }
+.inv-totals-inner { width: 270px; }
 .inv-totals-row {
     display: flex;
     justify-content: space-between;
-    padding: 7px 0;
+    padding: 6px 0;
     font-size: 13px;
     color: var(--inv-ink-soft);
 }
-.inv-totals-row.inv-totals-final {
-    border-top: 2.5px solid var(--inv-line);
-    margin-top: 6px;
-    padding-top: 10px;
-    color: var(--inv-ink);
+.inv-totals-row + .inv-totals-row { border-top: 1px solid var(--inv-hairline); }
+/* solid blue rounded pill — the reference's signature total button */
+.inv-totals-pill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding: 13px 20px;
+    border-radius: 10px;
+    background: var(--inv-blue);
+    color: #fff;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    font-size: 14px;
+    font-size: 14.5px;
 }
-.inv-totals-row.inv-totals-final .mono { font-size: 15px; }
+.inv-totals-pill .mono { font-size: 15.5px; color: #fff; }
 
-/* Notes */
-.inv-notes { margin-top: 26px; }
+/* ---------- Notes ---------- */
+.inv-notes { margin-top: 22px; }
 .inv-notes-label {
-    font-size: 10.5px;
-    letter-spacing: 0.16em;
-    color: var(--inv-ink-faint);
-    margin-bottom: 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--inv-ink);
+    margin-bottom: 6px;
 }
-.inv-notes p { font-size: 12.5px; color: var(--inv-ink-soft); line-height: 1.6; margin: 0; }
+.inv-notes p { font-size: 11.5px; color: var(--inv-ink-soft); line-height: 1.7; margin: 0; }
 
-/* Footer: script signature + thanks */
+/* ---------- Footer: signature + thanks ---------- */
 .inv-foot {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 34px;
-    padding-bottom: 26px;
+    margin-top: 26px;
+    padding-bottom: 30px;
 }
 .inv-sign-script {
     font-family: var(--font-caveat), cursive;
@@ -174,82 +250,82 @@
     line-height: 1;
     transform: rotate(-4deg);
     color: var(--inv-ink);
-    margin-bottom: 6px;
+    margin-bottom: 10px;
 }
-.inv-sign-rule { width: 180px; border-top: 1px solid var(--inv-ink-faint); margin-bottom: 6px; }
+.inv-sign-rule { width: 220px; border-top: 1px solid var(--inv-ink); margin-bottom: 8px; }
 .inv-sign-caption {
-    font-size: 10.5px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--inv-ink-faint);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--inv-ink);
 }
-.inv-thanks {
-    font-size: 12.5px;
-    color: var(--inv-ink-soft);
-    padding-bottom: 4px;
-}
+.inv-thanks { font-size: 13px; font-weight: 600; color: var(--inv-ink); padding-bottom: 10px; }
 
-/* Black footer band */
+/* ---------- Blue footer band ---------- */
 .inv-stripe {
-    margin: 0 -30px;
-    background: var(--inv-ink);
-    color: #f4f2ec;
+    margin: 0 -40px;
+    background: var(--inv-blue);
+    color: rgba(255, 255, 255, 0.85);
     text-align: center;
-    font-size: 10.5px;
-    letter-spacing: 0.3em;
-    padding: 11px 0;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 12px 0;
     font-weight: 500;
 }
 
 /* status colors */
-.invoice-doc[data-status="Paid"] .inv-status-dot { background: #2f9e6e; }
+.invoice-doc[data-status="Paid"] .inv-status-dot { background: #7BE3B0; }
 .invoice-doc[data-status="Pending"] .inv-status-dot,
-.invoice-doc[data-status="Sent"] .inv-status-dot { background: #c9982f; }
-.invoice-doc[data-status="Overdue"] .inv-status-dot { background: #cc4b3d; }
-.invoice-doc[data-status="Draft"] .inv-status-dot { background: #9b9791; }
+.invoice-doc[data-status="Sent"] .inv-status-dot { background: #F3D37E; }
+.invoice-doc[data-status="Overdue"] .inv-status-dot { background: #F3A08F; }
+.invoice-doc[data-status="Draft"] .inv-status-dot { background: #CBD5E1; }
 
 /* ---------- Responsive (screen) ---------- */
 @media (max-width: 640px) {
-    .invoice-doc { padding: 22px 18px 0; }
-    .inv-title { font-size: 24px; }
-    .inv-head { flex-direction: column; }
-    .inv-head-right { text-align: left; }
+    .invoice-doc { padding: 0 18px; }
+    .inv-head { padding: 20px 4px 24px; margin: 0 -6px 18px; }
+    .inv-head-title { font-size: 22px; margin: 0 0 0 8px; }
+    .inv-logo { width: 38px; height: 38px; }
+    .inv-brand-name { font-size: 15px; }
+    .inv-brand-tag { font-size: 7px; letter-spacing: 0.16em; }
+    .inv-status { font-size: 9px; padding: 4px 9px; }
+    .inv-meta-grid { flex-direction: column; gap: 18px; }
+    .inv-meta-row { justify-content: flex-start; }
+    .inv-summary { flex-direction: column; }
+    .inv-pay { max-width: 100%; }
     .inv-totals-inner { width: 100%; }
+    .inv-totals-pill { padding: 12px 18px; }
     .inv-foot { flex-direction: column; align-items: flex-start; gap: 18px; }
     .inv-stripe { margin: 0 -18px; }
 
-    /* Phone tables: a 4-column grid doesn't fit 390px — stack each line item
-       as name on top, qty/price/amount in a compact row underneath. */
+    /* Phone: stack each line item as name on top, numbers underneath. */
     .inv-table, .inv-table tbody, .inv-table tr, .inv-table td { display: block; }
     .inv-table thead { display: none; }
     .inv-table tbody tr {
-        padding: 10px 0;
+        padding: 12px 10px;
         border-bottom: 1px solid var(--inv-hairline);
+        border-radius: 8px;
     }
-    .inv-table tbody tr:last-child { border-bottom: 2.5px solid var(--inv-line); }
-    .inv-col-desc {
-        width: 100%;
-        font-weight: 600;
-        padding: 0 0 6px;
-    }
-    .inv-col-qty, .inv-col-price {
+    .inv-table tbody tr:nth-child(odd) { background: var(--inv-band); }
+    .inv-table tbody tr:nth-child(odd) td { background: none; }
+    .inv-col-no { width: auto; margin-bottom: 8px; }
+    .inv-col-desc { width: 100%; font-weight: 600; padding: 0; }
+    .inv-col-price, .inv-col-qty {
         display: inline-block;
         width: auto;
         text-align: left;
-        padding: 0;
+        padding: 6px 0 0;
         color: var(--inv-ink-soft);
     }
-    .inv-col-qty { margin-right: 14px; }
-    .inv-col-qty::before { content: 'Qty '; color: var(--inv-ink-faint); }
+    .inv-col-price { margin-right: 16px; }
     .inv-col-price::before { content: '@ '; color: var(--inv-ink-faint); }
+    .inv-col-qty::before { content: 'Qty '; color: var(--inv-ink-faint); }
     .inv-col-amt {
         display: block;
         width: 100%;
         text-align: right;
-        padding: 4px 0 0;
-        background: none;
+        padding: 6px 0 0;
     }
-    thead .inv-col-amt { background: none; }
 }
 
 /* ---------- Print / PDF export (A4) ---------- */
@@ -257,9 +333,7 @@
     @page { size: A4; margin: 0; }
 
     /* Modal chrome becomes a full-bleed pass-through so the document
-       (and its edge-to-edge footer band) fills the printed page.
-       absolute + inset:0 keeps the overlay out of document flow (above
-       the app, not after it); width:100% lets the doc span the page. */
+       (and its edge-to-edge bands) fills the printed page. */
     .modal-overlay {
         position: absolute !important;
         inset: 0 !important;
@@ -283,26 +357,25 @@
 
     /* The sheet fills the printable page; the stripe anchors to its bottom edge */
     .invoice-doc {
-        --inv-paper: #ffffff;
         width: 100%;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         border: none;
         border-radius: 0;
-        padding: 0.5in 0.55in 0;
+        padding: 0 0.55in;
         font-size: 11pt;
         box-shadow: none;
     }
+    .inv-head { margin: 0 0 26px; }
     .inv-stripe {
         margin: auto -0.55in 0;  /* push to bottom + bleed full page width */
         flex: none;
     }
-    .inv-title { font-size: 26pt; }
-    .inv-table thead tr { border-top-width: 2pt; }
+    .inv-head-title { font-size: 34pt; }
+    .inv-logo { width: 40px; height: 40px; }
     .inv-table thead th { border-bottom-width: 1.2pt; }
-    .inv-table tbody tr:last-child td { border-bottom-width: 2pt; }
-    .inv-totals-row.inv-totals-final { border-top-width: 2pt; }
+    .inv-totals-pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .inv-sign-script { font-size: 26pt; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
